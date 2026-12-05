@@ -1,0 +1,3113 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CoolCity 一起讓城市走起來更舒服｜都市高溫調適與綠蔭改善共創平台">
+  <title>CoolCity｜都市高溫調適與綠蔭改善共創平台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <style>
+    /* =====================================================================
+       CoolCity 4.2 — 單一檔案整合版樣式（已清理重疊舊規則與修正小樹苗圖片比例）
+       ===================================================================== */
+    :root {
+      --brand: #1d7251;
+      --brand-deep: #14543d;
+      --brand-soft: #eaf5ed;
+      --brand-tint: #f2f8f4;
+      --text: #1a3026;
+      --text-muted: #5b6f63;
+      --surface: #ffffff;
+      --bg: #f8fbf9;
+      --stroke: #e0eae3;
+      --stroke-strong: #c8dacd;
+      --warn: #9d4c1f;
+      --danger: #9c3f35;
+      --ui-content: 1060px;
+      --ui-narrow: 900px;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 80px; max-width: 100%; overflow-x: clip; }
+    body { margin: 0; width: 100%; max-width: 100%; overflow-x: clip; background: var(--bg); color: var(--text); }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; max-width: 100%; min-width: 0; }
+    button { cursor: pointer; }
+    [hidden] { display: none !important; }
+    :focus-visible { outline: 3px solid #efb659 !important; outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* ---------- Header & Nav ---------- */
+    .header {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 max(20px, calc((100vw - var(--ui-content)) / 2));
+      background: var(--surface);
+      border-bottom: 1px solid var(--stroke);
+      box-shadow: 0 1px 12px #1737290a;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      min-width: 0;
+    }
+    .mark.mascot-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1.5px solid #d5e5d9;
+      overflow: hidden;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+    }
+    .mascot-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+    .brand-text { display: block; line-height: 1.18; min-width: 0; }
+    .brand .brand-zh {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
+      color: #597164;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .header nav { display: flex; gap: 18px; }
+    .header nav a {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #35564a;
+      padding: 6px 4px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .header nav a.active,
+    .header nav a:hover { color: var(--brand); }
+    .menu {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--stroke-strong);
+      border-radius: 8px;
+      padding: 7px 12px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ---------- Common Layout & Components ---------- */
+    main, #app, #app > section, .container, .panel, .card { min-width: 0; max-width: 100%; }
+    .container {
+      width: min(100% - 40px, var(--ui-content));
+      padding: 36px 0 68px;
+      margin-inline: auto;
+    }
+    #app > .container > .eyebrow,
+    #app > .container > .section-title,
+    #app > .container > .lead {
+      display: block;
+      text-align: center;
+      margin-inline: auto;
+    }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 2px;
+      font-weight: 700;
+      color: #2f7b62;
+      text-transform: uppercase;
+    }
+    .section-title {
+      font-size: clamp(26px, 3vw, 34px);
+      line-height: 1.3;
+      letter-spacing: -0.5px;
+      margin: 6px 0 8px;
+      color: #16372a;
+    }
+    .lead {
+      max-width: 680px;
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .panel, .card {
+      background: var(--surface);
+      border: 1px solid var(--stroke);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .panel h3 { font-size: 16px; margin: 0 0 10px; color: #184231; }
+    .muted { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+    .notice {
+      background: var(--brand-soft);
+      border-left: 4px solid var(--brand);
+      border-radius: 8px;
+      padding: 13px 16px;
+      color: #214e3a;
+      font-size: 13.5px;
+      margin: 16px 0;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+    .btn {
+      border: 1px solid var(--stroke-strong);
+      border-radius: 9px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.45;
+      min-height: 40px;
+      background: var(--surface);
+      color: #1b563e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, filter 0.15s ease, transform 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { filter: brightness(0.96); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+    .btn.secondary {
+      background: var(--brand-tint);
+      color: #1a583f;
+      border-color: #cde0d3;
+    }
+
+    /* Forms */
+    .form { display: grid; gap: 12px; min-width: 0; }
+    .field { display: grid; gap: 5px; min-width: 0; }
+    .field label { font-size: 12.5px; font-weight: 700; color: #375447; }
+    .field small { font-size: 12px; color: var(--text-muted); }
+    .field input, .field select, .field textarea {
+      display: block;
+      width: 100%;
+      border: 1px solid #c9dad0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .field input[type="date"] {
+      min-height: 44px;
+      -webkit-min-logical-width: 0;
+      appearance: auto;
+    }
+    .field input[type="date"]::-webkit-date-and-time-value { min-width: 0; text-align: left; }
+
+    /* ---------- Hero & Home ---------- */
+    .hero {
+      background: linear-gradient(125deg, #164f3b 0%, #1c6953 55%, #2c806b 100%);
+      color: #ffffff;
+      padding: 38px 22px 42px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      right: -180px;
+      top: -220px;
+      width: 560px;
+      height: 560px;
+      border: 90px solid #ffffff0b;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: var(--ui-content);
+      margin: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 156px;
+      align-items: center;
+      gap: 28px;
+      position: relative;
+      z-index: 1;
+    }
+    .hero-copy { min-width: 0; }
+    .hero .eyebrow { color: #a8dfd0; }
+    .hero h1 {
+      margin: 8px 0;
+      font-size: clamp(30px, 3.8vw, 44px);
+      line-height: 1.24;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      max-width: 600px;
+    }
+    .hero p { margin: 6px 0 14px; font-size: 14.5px; color: #e1f0e8; max-width: 620px; }
+    .hero-mascot {
+      width: 148px;
+      height: 148px;
+      justify-self: center;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 6px;
+      object-fit: contain;
+      object-position: center;
+      box-shadow: 0 10px 28px #09332626;
+      display: block;
+    }
+    .weather-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      max-width: 710px;
+      background: #ffffff;
+      border: 1px solid #dfede4;
+      border-radius: 13px;
+      color: #183e30;
+    }
+    .weather-title {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      margin: 0 0 8px;
+    }
+    .weather-title strong { font-size: 15px; }
+    .weather-title small { font-size: 11.5px; color: #587163; }
+    .weather-controls {
+      display: grid;
+      grid-template-columns: auto minmax(120px, 1fr) minmax(120px, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+    }
+    .weather-controls select {
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 10px;
+      border: 1px solid #d1e2d7;
+      border-radius: 9px;
+      background: #ffffff;
+      color: #204436;
+      font-size: 13px;
+    }
+    .weather-controls .btn {
+      min-height: 40px;
+      padding: 8px 13px;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    #weather-search:not(:disabled) {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+    .weather-strip {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #1c6548;
+      background: #ecf7ef;
+      border-radius: 10px;
+      padding: 9px 13px;
+      margin: 8px 0 4px;
+    }
+    .weather-temp { font-size: 26px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+    .weather-strip small { display: block; font-size: 12px; color: #446554; }
+    .weather-box > small { display: block; font-size: 11.5px; color: #617a6b; margin-top: 4px; }
+
+    .home-about { max-width: var(--ui-narrow); padding-top: 32px; padding-bottom: 48px; }
+    .home-about-heading { text-align: center; margin: 0 auto 20px; max-width: 600px; }
+    .home-about-heading h2 { margin: 3px 0 6px; font-size: clamp(22px, 2.6vw, 27px); color: #183e30; }
+    .home-about-heading p { margin: 0; font-size: 13.5px; line-height: 1.8; color: var(--text-muted); }
+    .home-tile-grid {
+      max-width: 820px;
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 6px 28px;
+    }
+    .home-tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--stroke);
+      min-height: 66px;
+      transition: background 0.15s ease;
+    }
+    .home-tile:hover, .home-tile:focus-visible { background: #edf7f0; border-radius: 10px; }
+    .home-tile-icon {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #e5f3ea;
+      color: var(--brand);
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+    }
+    .home-tile-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .home-tile strong { color: #184a33; font-size: 14.5px; }
+    .home-tile small { font-size: 12px; line-height: 1.5; color: var(--text-muted); }
+    .home-tile-arrow { margin-left: auto; color: #5b856d; font-weight: 700; font-size: 15px; }
+
+    /* ---------- Leaflet Layout Safety ---------- */
+    .coolcity-leaflet-box {
+      position: relative;
+      display: block;
+      width: 100%;
+      overflow: hidden;
+      background: #e9f0ee;
+      border: 1px solid #d4e2d8;
+      border-radius: 13px;
+      isolation: isolate;
+      z-index: 0;
+    }
+    .coolcity-leaflet-box .leaflet-container img,
+    .coolcity-leaflet-box .leaflet-tile { max-width: none !important; max-height: none !important; }
+    .map-error {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 16px;
+      background: #ffffff;
+      padding: 14px 16px;
+      border-radius: 10px;
+      box-shadow: 0 3px 16px #00000022;
+      z-index: 1000;
+      font-size: 13.5px;
+    }
+
+    /* ---------- Shade Map Page ---------- */
+    .map-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 22px 0 12px;
+    }
+    .switch-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #205c40;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .switch-row input { accent-color: var(--brand); width: 17px; height: 17px; }
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 18px;
+      align-items: start;
+    }
+    .map-layout > * { min-width: 0; }
+    #coolcity-map { height: clamp(420px, 64vh, 610px); }
+    .map-detail-panel { max-height: 610px; overflow: auto; padding: 16px 17px; }
+    .map-detail-panel #road-detail { font-size: 13px; overflow-wrap: anywhere; }
+    .map-detail-panel #road-detail p { margin: 7px 0; }
+    .map-report-photo {
+      display: block;
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+      border: 1px solid #dde9e1;
+      border-radius: 10px;
+      margin: 12px 0;
+      background: #f5f9f6;
+    }
+    .map-source {
+      margin-top: 14px;
+      padding-top: 11px;
+      border-top: 1px solid var(--stroke);
+      font-size: 12px;
+      color: #4d6658;
+    }
+    .map-source summary { cursor: pointer; font-weight: 650; }
+    .map-source p { margin: 8px 0 0; }
+    .map-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: #466053;
+    }
+    .map-legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .map-legend i { display: inline-block; width: 18px; height: 4px; border-radius: 4px; background: #287da3; }
+    .map-legend .ped i { background: #d88435; }
+    .map-legend .public-dot { color: #1f8055; font-weight: 650; }
+    .map-stats-box { margin-top: 18px; }
+    .map-stats-box summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      color: #194f38;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .map-stats-box summary::after { content: '▾'; font-size: 14px; color: var(--text-muted); }
+    .map-stats-box[open] summary::after { content: '▴'; }
+
+    /* Analysis Bars */
+    .analysis-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0;
+    }
+    .metric {
+      padding: 16px;
+      background: var(--brand-tint);
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .metric strong {
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.1;
+      color: #165a3b;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric span { font-size: 12.5px; color: var(--text-muted); }
+    .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .analysis-bars { display: grid; gap: 12px; }
+    .analysis-bar-row { display: grid; gap: 4px; }
+    .analysis-bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+    .analysis-bar-track { background: #e8f1eb; height: 9px; border-radius: 99px; overflow: hidden; }
+    .analysis-bar-fill { height: 100%; background: linear-gradient(90deg, #248a60, #59ae80); border-radius: 99px; }
+
+    /* ---------- Report Page ---------- */
+    .report-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.88fr);
+      gap: 22px;
+      margin-top: 26px;
+      align-items: start;
+    }
+    .report-layout > * { min-width: 0; }
+    #report-map { height: clamp(390px, 58vh, 570px); }
+    .map-guide { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; font-size: 12.5px; color: #405b4f; }
+    .map-guide strong { color: #164833; }
+    .location-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .location-tools span { font-size: 13px; color: #2b634b; }
+    .photo-preview { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 10px; border: 1px solid #dbe5eb; background: #f7faf8; }
+    .report-consent {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      border: 1px solid #d4e5da;
+      background: #f2f8f3;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: #2f5340;
+      cursor: pointer;
+    }
+    .report-consent input { width: 19px; height: 19px; flex: none; margin-top: 3px; accent-color: var(--brand); }
+    #report-result:not(:empty) {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #f0f7f3;
+      border: 1px solid #d5e6dc;
+      overflow-wrap: anywhere;
+    }
+    #report-result h3 { font-size: 15.5px; margin: 0 0 10px; }
+    #report-result p { font-size: 13px; margin: 6px 0; }
+    .report-auth { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--stroke); }
+    .report-auth #submit-report { margin-top: 10px; width: 100%; }
+
+    /* ---------- Walk Page (Upgraded Smart Route) ---------- */
+    .route-shell {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 24px;
+      align-items: start;
+    }
+    .route-shell > * { min-width: 0; }
+    .route-controls { display: flex; flex-direction: column; gap: 11px; padding: 18px; }
+    .route-controls label { font-size: 12.5px; font-weight: 700; color: #365246; margin-bottom: -5px; }
+    .route-controls select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid #c9dad0;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13.5px;
+    }
+    .route-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      background: #eff5f1;
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .route-mode-btn {
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      background: transparent;
+      color: #4b6859;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .route-mode-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--brand-deep);
+      box-shadow: 0 1px 6px #164c2b18;
+    }
+    .route-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #355446;
+      cursor: pointer;
+    }
+    .route-check input { accent-color: var(--brand); width: 16px; height: 16px; }
+    #route-map { height: min(72vh, 620px); min-height: 400px; }
+    .route-cards { display: grid; gap: 10px; margin-top: 4px; }
+    .route-card {
+      border: 1px solid var(--stroke);
+      border-radius: 11px;
+      padding: 12px 13px;
+      background: #fbfdfb;
+      font-size: 13px;
+    }
+    .route-card.primary-route {
+      border-color: #9bcab2;
+      background: #eef7f1;
+    }
+    .route-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .route-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--brand);
+      color: #ffffff;
+    }
+    .route-badge.ref { background: #6b7d85; }
+    .route-card-meta { font-size: 12px; color: #476255; line-height: 1.6; }
+    .route-legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+    .route-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .route-legend i { display: inline-block; width: 20px; height: 4px; border-radius: 4px; }
+
+    /* ---------- Account & Member Contribution Stats ---------- */
+    .account-page { max-width: 820px; }
+    .account-shell { max-width: 660px; margin: 20px auto 0; padding: clamp(18px, 3vw, 30px); }
+    #member-email-panel { max-width: 410px; margin: 12px auto 0; }
+    .member-auth-modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 5px;
+      background: #eff5f1;
+      border-radius: 12px;
+      margin: 0 0 18px;
+    }
+    .member-auth-modes .btn {
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #526f60;
+      padding: 11px 10px;
+    }
+    .member-auth-modes .btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: #185d40;
+      box-shadow: 0 1px 7px #164c2b19;
+    }
+    .member-main-submit { width: 100%; min-height: 46px; }
+    .member-text-link {
+      display: block;
+      margin: 8px 0 0 auto;
+      border: 0;
+      background: none;
+      color: var(--brand-deep);
+      text-decoration: underline;
+      font-size: 13px;
+      padding: 6px 2px;
+    }
+    .member-separator {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 16px 0;
+      color: #7b8e83;
+      font-size: 13px;
+    }
+    .member-separator::before, .member-separator::after { content: ""; height: 1px; background: #dfe7e1; flex: 1; }
+    .member-google { width: 100%; min-height: 46px; }
+    .member-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }
+    #member-status { max-width: 440px; margin: 16px auto 0; text-align: center; line-height: 1.6; color: #345c44; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    /* Member Profile & Contribution Stats */
+    .member-profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--stroke);
+      margin-bottom: 16px;
+    }
+    .member-profile-head h3 { margin: 0; font-size: 19px; }
+    .member-profile-head p { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
+    .member-tier-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: #e6f4eb;
+      color: #16593c;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #c5e2d0;
+    }
+    .member-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      margin: 14px 0;
+    }
+    .member-stat-card {
+      background: var(--brand-tint);
+      border: 1px solid var(--stroke);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .member-stat-card strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1.2;
+      color: var(--brand-deep);
+      font-variant-numeric: tabular-nums;
+    }
+    .member-stat-card span { font-size: 11.5px; color: var(--text-muted); }
+    .member-stat-card.approved strong { color: #197a4b; }
+    .member-stat-card.pending strong { color: #b26d1c; }
+    .member-stat-card.rejected strong { color: #8c4a42; }
+    .member-contrib-note {
+      background: #f5faf6;
+      border: 1px solid #dbeadf;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      color: #325945;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .member-section-title {
+      font-size: 15.5px;
+      margin: 20px 0 10px;
+      color: #194734;
+    }
+    .member-report-item {
+      margin: 9px 0;
+      padding: 12px 14px;
+      border: 1px solid #e0eae2;
+      border-radius: 11px;
+      background: #fbfdfb;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+      font-size: 13px;
+    }
+    .member-report-item p { margin: 0; flex: 1 1 220px; }
+    .member-report-item a { color: var(--brand); text-decoration: underline; font-weight: 600; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-pill.approved { background: #e3f5ea; color: #16653d; }
+    .status-pill.pending { background: #fef4e2; color: #9a5d14; }
+    .status-pill.rejected { background: #fcebe9; color: #963930; }
+
+    /* Admin Insights */
+    .admin-insights {
+      margin: 22px 0 12px;
+      padding: 18px 0 0;
+      border-top: 1px solid var(--stroke);
+    }
+    .admin-insights h3 { font-size: 16.5px; margin: 0 0 4px; color: #1b4933; }
+    .admin-insight-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+    .insight-filter-label { font-size: 12px; color: #52695b; font-weight: 600; }
+    .admin-insight-filters select {
+      min-width: 120px;
+      min-height: 38px;
+      padding: 7px 9px;
+      font-size: 13px;
+      background: #ffffff;
+      border: 1px solid #cbded1;
+      border-radius: 8px;
+    }
+    .admin-insight-result:not(:empty) { border-top: 1px solid var(--stroke); padding-top: 12px; margin-top: 12px; }
+    .insight-result-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; color: #546b5d; font-size: 12px; }
+    .insight-count { font-size: 20px; color: #206244; }
+    .insight-limit { font-size: 11px; color: #875a25; }
+    .insight-weather { font-size: 12px; margin: 6px 0 0; color: #4f6c5d; }
+    .insight-body { margin-top: 10px; display: grid; gap: 8px; }
+    .insight-paragraph { margin: 0; font-size: 13px; line-height: 1.8; color: #304b3b; white-space: pre-line; }
+    .insight-error { margin: 0; color: var(--danger); font-size: 13px; }
+    .insight-footnote { margin: 10px 0 0; color: #718274; font-size: 11.5px; }
+
+    /* ---------- Floating Seedling AI Chat (Fixed Avatar Proportion & Size) ---------- */
+    .seedling {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 9998;
+    }
+    .seedling-toggle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      padding: 4px;
+      background: #ffffff;
+      border: 2px solid #206b43;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px #153c282b;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .seedling-toggle:hover { transform: scale(1.05); box-shadow: 0 8px 22px #153c2838; }
+    .seedling-toggle img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      border-radius: 50%;
+      transform: none;
+    }
+    .seedling-panel {
+      position: absolute;
+      right: 0;
+      bottom: 64px;
+      width: min(365px, calc(100vw - 24px));
+      height: min(470px, 75dvh);
+      background: #ffffff;
+      border: 1px solid #d4e6d9;
+      border-radius: 16px;
+      box-shadow: 0 12px 38px #0f2f1e2e;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .seedling-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 13px;
+      background: #eaf5ed;
+      border-bottom: 1px solid #dcebe0;
+    }
+    .seedling-head strong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #164832;
+    }
+    .seedling-head-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #cde0d3;
+      padding: 2px;
+      object-fit: contain;
+      object-position: center;
+      flex: none;
+      display: block;
+    }
+    .seedling-head small { font-weight: 500; font-size: 11.5px; color: #52705f; }
+    .seedling-head button {
+      background: transparent;
+      border: 0;
+      font-size: 20px;
+      line-height: 1;
+      color: #365746;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+    .seedling-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #fcfefc;
+    }
+    .seedling-bubble {
+      margin: 0;
+      padding: 8px 11px;
+      border-radius: 12px;
+      width: fit-content;
+      max-width: 88%;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .seedling-bubble.bot { background: #edf5ee; color: #1b3a2c; align-self: flex-start; }
+    .seedling-bubble.user { background: #d6ede0; color: #133c29; align-self: flex-end; }
+    .seedling-compose {
+      display: flex;
+      gap: 6px;
+      padding: 8px 10px;
+      border-top: 1px solid #e2ebe4;
+      background: #ffffff;
+    }
+    .seedling-compose input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #c5d7ca;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+    }
+    .seedling-compose button {
+      border: 0;
+      border-radius: 8px;
+      padding: 8px 13px;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .seedling-compose button:disabled { opacity: 0.5; }
+    .seedling-state {
+      margin: 0;
+      padding: 5px 12px 7px;
+      font-size: 11.5px;
+      color: #5a6d61;
+      background: #ffffff;
+    }
+    .seedling-state:empty { display: none; }
+
+    /* ---------- Footer ---------- */
+    footer {
+      border-top: 1px solid var(--stroke);
+      padding: 24px max(20px, calc((100vw - var(--ui-content)) / 2));
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: #6a7d71;
+    }
+    footer span:first-child { font-weight: 700; color: #395b4b; }
+
+    /* ---------- Responsive Breakpoints ---------- */
+    @media (max-width: 980px) {
+      .header { padding-inline: 18px; }
+      .container { width: min(100% - 36px, 840px); }
+      .map-layout { grid-template-columns: minmax(0, 1fr); }
+      .map-detail-panel { max-height: none; }
+      .report-layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+      .weather-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 900px) {
+      .menu { display: block; margin-left: auto; }
+      .header nav {
+        display: none;
+        position: absolute;
+        right: 12px;
+        top: calc(100% + 2px);
+        min-width: min(260px, calc(100vw - 24px));
+        background: #ffffff;
+        padding: 10px;
+        border-radius: 0 0 13px 13px;
+        border: 1px solid var(--stroke);
+        box-shadow: 0 14px 34px #17372a24;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .header nav.open { display: flex; }
+      .header nav a { display: block; padding: 11px 14px; border-radius: 8px; font-size: 14px; }
+      .header nav a.active, .header nav a:hover { background: var(--brand-soft); color: var(--brand-deep); }
+    }
+    @media (max-width: 760px) {
+      .route-shell { grid-template-columns: 1fr; }
+      .route-controls { order: 2; }
+      #route-map { order: 1; height: 48vh; min-height: 300px; }
+    }
+    @media (max-width: 680px) {
+      .header { height: 62px; padding-inline: 14px; }
+      .brand { font-size: 18px; }
+      .brand .brand-zh { font-size: 10px; }
+      .mark.mascot-mark { width: 36px; height: 36px; }
+      .container { width: calc(100% - 28px); padding: 24px 0 54px; }
+      .hero { padding: 26px 16px 28px; }
+      .hero-inner {
+        grid-template-columns: minmax(0, 1fr) 78px;
+        gap: 10px;
+        align-items: start;
+      }
+      .hero-copy { display: contents; }
+      .hero-copy > .eyebrow, .hero-copy > h1, .hero-copy > p { grid-column: 1; }
+      .hero-copy > h1 { margin: 2px 0; font-size: clamp(26px, 6.8vw, 34px); }
+      .hero-copy > p { margin: 4px 0 0; font-size: 13px; }
+      .hero-mascot {
+        grid-column: 2;
+        grid-row: 1 / 4;
+        width: 78px;
+        height: 78px;
+        padding: 4px;
+        align-self: center;
+      }
+      .weather-box { grid-column: 1 / -1; padding: 12px; margin-top: 12px; }
+      .weather-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .weather-controls .btn, .weather-controls select { font-size: 12.5px; }
+      .home-tile-grid { grid-template-columns: 1fr; }
+      #coolcity-map { height: min(56dvh, 460px); min-height: 330px; }
+      #report-map { height: 340px; }
+      .analysis-metrics { gap: 8px; }
+      .analysis-grid { grid-template-columns: 1fr; }
+      .member-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .field input, .field select, .field textarea { font-size: 16px; }
+      .seedling { right: 12px; bottom: 12px; }
+      .seedling-toggle { width: 46px; height: 46px; padding: 3px; }
+      .seedling-panel { bottom: 56px; }
+      footer { flex-direction: column; padding: 20px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .home-tile, .seedling-toggle, .btn { transition: none; }
+      .seedling-toggle:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="#home">
+      <span class="mark mascot-mark"><img src="./assets/images/tanji-avatar.jpg" alt="碳吉寶寶"></span>
+      <span class="brand-text">CoolCity <small class="brand-zh">都市高溫調適與綠蔭改善共創平台</small></span>
+    </a>
+    <button class="menu" id="menu" aria-expanded="false" aria-controls="nav">選單 ☰</button>
+    <nav id="nav" aria-label="主要導覽">
+      <a href="#home" data-page="home">首頁</a>
+      <a href="#map" data-page="map">綠蔭地圖</a>
+      <a href="#report" data-page="report">綠蔭回報</a>
+      <a href="#walk" data-page="walk">步行探索</a>
+      <a href="#account" data-page="account">會員中心</a>
+    </nav>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer>
+    <span>CoolCity · TanJi 碳吉</span>
+    <span>都市高溫調適與綠蔭改善共創平台</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script>
+    /* 防止外部模組載入失敗時畫面全白 */
+    window.addEventListener('DOMContentLoaded', function () {
+      setTimeout(function () {
+        var root = document.getElementById('app');
+        if (root && !root.children.length) {
+          root.innerHTML = '<section class="container"><h1>CoolCity 暫時無法載入</h1><p class="muted">請確認網路連線正常，並重新整理頁面。</p><a class="btn primary" href="./index.html">重新載入</a></section>';
+        }
+      }, 2200);
+    });
+  </script>
+
+  <script type="module">
+    /* =====================================================================
+       1. 臺灣行政區資料 (原 taiwan-districts.js)
+       ===================================================================== */
+    const TAIWAN_DISTRICTS = Object.freeze({
+      "臺北市":["中正區","大同區","中山區","松山區","大安區","萬華區","信義區","士林區","北投區","內湖區","南港區","文山區"],
+      "新北市":["板橋區","三重區","中和區","永和區","新莊區","新店區","樹林區","鶯歌區","三峽區","淡水區","汐止區","瑞芳區","土城區","蘆洲區","五股區","泰山區","林口區","深坑區","石碇區","坪林區","三芝區","石門區","八里區","平溪區","雙溪區","貢寮區","金山區","萬里區","烏來區"],
+      "基隆市":["仁愛區","信義區","中正區","中山區","安樂區","暖暖區","七堵區"],
+      "桃園市":["桃園區","中壢區","平鎮區","八德區","楊梅區","蘆竹區","龜山區","龍潭區","大溪區","大園區","觀音區","新屋區","復興區"],
+      "新竹市":["東區","北區","香山區"],
+      "新竹縣":["竹北市","竹東鎮","新埔鎮","關西鎮","湖口鄉","新豐鄉","芎林鄉","橫山鄉","北埔鄉","寶山鄉","峨眉鄉","尖石鄉","五峰鄉"],
+      "苗栗縣":["苗栗市","頭份市","竹南鎮","後龍鎮","通霄鎮","苑裡鎮","卓蘭鎮","造橋鄉","西湖鄉","頭屋鄉","公館鄉","銅鑼鄉","三義鄉","大湖鄉","獅潭鄉","三灣鄉","南庄鄉","泰安鄉"],
+      "臺中市":["中區","東區","南區","西區","北區","北屯區","西屯區","南屯區","太平區","大里區","霧峰區","烏日區","豐原區","后里區","石岡區","東勢區","和平區","新社區","潭子區","大雅區","神岡區","大肚區","沙鹿區","龍井區","梧棲區","清水區","大甲區","外埔區","大安區"],
+      "彰化縣":["彰化市","員林市","鹿港鎮","和美鎮","北斗鎮","溪湖鎮","田中鎮","二林鎮","線西鄉","伸港鄉","福興鄉","秀水鄉","花壇鄉","芬園鄉","大村鄉","埔鹽鄉","埔心鄉","永靖鄉","社頭鄉","二水鄉","田尾鄉","埤頭鄉","芳苑鄉","大城鄉","竹塘鄉","溪州鄉"],
+      "南投縣":["南投市","埔里鎮","草屯鎮","竹山鎮","集集鎮","名間鄉","鹿谷鄉","中寮鄉","魚池鄉","國姓鄉","水里鄉","信義鄉","仁愛鄉"],
+      "雲林縣":["斗六市","斗南鎮","虎尾鎮","西螺鎮","土庫鎮","北港鎮","古坑鄉","大埤鄉","莿桐鄉","林內鄉","二崙鄉","崙背鄉","麥寮鄉","東勢鄉","褒忠鄉","臺西鄉","元長鄉","四湖鄉","口湖鄉","水林鄉"],
+      "嘉義市":["東區","西區"],
+      "嘉義縣":["太保市","朴子市","布袋鎮","大林鎮","民雄鄉","溪口鄉","新港鄉","六腳鄉","東石鄉","義竹鄉","鹿草鄉","水上鄉","中埔鄉","竹崎鄉","梅山鄉","番路鄉","大埔鄉","阿里山鄉"],
+      "臺南市":["中西區","東區","南區","北區","安平區","安南區","永康區","歸仁區","新化區","左鎮區","玉井區","楠西區","南化區","仁德區","關廟區","龍崎區","官田區","麻豆區","佳里區","西港區","七股區","將軍區","學甲區","北門區","新營區","後壁區","白河區","東山區","六甲區","下營區","柳營區","鹽水區","善化區","大內區","山上區","新市區","安定區"],
+      "高雄市":["鹽埕區","鼓山區","左營區","楠梓區","三民區","新興區","前金區","苓雅區","前鎮區","旗津區","小港區","鳳山區","林園區","大寮區","大樹區","大社區","仁武區","鳥松區","岡山區","橋頭區","燕巢區","田寮區","阿蓮區","路竹區","湖內區","茄萣區","永安區","彌陀區","梓官區","旗山區","美濃區","六龜區","甲仙區","杉林區","內門區","茂林區","桃源區","那瑪夏區"],
+      "屏東縣":["屏東市","潮州鎮","東港鎮","恆春鎮","萬丹鄉","長治鄉","麟洛鄉","九如鄉","里港鄉","鹽埔鄉","高樹鄉","萬巒鄉","內埔鄉","竹田鄉","新埤鄉","枋寮鄉","新園鄉","崁頂鄉","林邊鄉","南州鄉","佳冬鄉","琉球鄉","車城鄉","滿州鄉","枋山鄉","三地門鄉","霧臺鄉","瑪家鄉","泰武鄉","來義鄉","春日鄉","獅子鄉","牡丹鄉"],
+      "宜蘭縣":["宜蘭市","羅東鎮","蘇澳鎮","頭城鎮","礁溪鄉","壯圍鄉","員山鄉","冬山鄉","五結鄉","三星鄉","大同鄉","南澳鄉"],
+      "花蓮縣":["花蓮市","鳳林鎮","玉里鎮","新城鄉","吉安鄉","壽豐鄉","光復鄉","豐濱鄉","瑞穗鄉","富里鄉","秀林鄉","萬榮鄉","卓溪鄉"],
+      "臺東縣":["臺東市","成功鎮","關山鎮","卑南鄉","大武鄉","太麻里鄉","東河鄉","長濱鄉","鹿野鄉","池上鄉","綠島鄉","延平鄉","海端鄉","達仁鄉","金峰鄉","蘭嶼鄉"],
+      "澎湖縣":["馬公市","湖西鄉","白沙鄉","西嶼鄉","望安鄉","七美鄉"],
+      "金門縣":["金城鎮","金湖鎮","金沙鎮","金寧鄉","烈嶼鄉","烏坵鄉"],
+      "連江縣":["南竿鄉","北竿鄉","莒光鄉","東引鄉"]
+    });
+
+    /* =====================================================================
+       2. Firebase 雲端服務層 (原 firebase-client.js，採懶載入避免阻塞首屏)
+       ===================================================================== */
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyBph6cwhRQNTXoVESBj-oxBxpiyfKZptks',
+      authDomain: 'coolcity-54b1f.firebaseapp.com',
+      projectId: 'coolcity-54b1f',
+      storageBucket: 'coolcity-54b1f.firebasestorage.app',
+      messagingSenderId: '21609428521',
+      appId: '1:21609428521:web:ef517540282bc8c2ce4e38',
+      measurementId: 'G-G6PJ03YECM'
+    };
+    const PUBLIC_PHOTO_ENDPOINT = 'https://asia-east1-coolcity-54b1f.cloudfunctions.net/getPublicReportPhoto';
+
+    let firebaseClientPromise = null;
+    function loadFirebase() {
+      if (firebaseClientPromise) return firebaseClientPromise;
+      firebaseClientPromise = (async () => {
+        const [
+          { initializeApp },
+          {
+            getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut,
+            createUserWithEmailAndPassword, signInWithEmailAndPassword,
+            sendPasswordResetEmail, sendEmailVerification, updateProfile
+          },
+          { getFirestore, collection, doc, setDoc, serverTimestamp, query, where, getDocs, updateDoc },
+          { getFunctions, httpsCallable },
+          { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject }
+        ] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/12.4.0/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/12.4.0/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/12.4.0/firebase-firestore.js'),
+          import('https://www.gstatic.com/firebasejs/12.4.0/firebase-functions.js'),
+          import('https://www.gstatic.com/firebasejs/12.4.0/firebase-storage.js')
+        ]);
+
+        const fbApp = initializeApp(FIREBASE_CONFIG);
+        const auth = getAuth(fbApp);
+        const db = getFirestore(fbApp);
+        const functions = getFunctions(fbApp, 'asia-east1');
+        const storage = getStorage(fbApp);
+
+        return {
+          authInstance: auth,
+          watchAuth: (callback) => onAuthStateChanged(auth, callback),
+          loginGoogle: () => signInWithPopup(auth, new GoogleAuthProvider()),
+          logout: () => signOut(auth),
+          async registerEmail(email, password, name) {
+            const result = await createUserWithEmailAndPassword(auth, email, password);
+            let profileError = null, verificationError = null, verificationSent = false;
+            if (name?.trim()) {
+              try {
+                await updateProfile(result.user, { displayName: name.trim().slice(0, 60) });
+              } catch (e) {
+                profileError = e;
+              }
+            }
+            try {
+              await sendEmailVerification(result.user);
+              verificationSent = true;
+            } catch (e) {
+              verificationError = e;
+            }
+            return { user: result.user, verificationSent, verificationError, profileError };
+          },
+          loginEmail: (email, password) => signInWithEmailAndPassword(auth, email, password),
+          resetPassword: (email) => sendPasswordResetEmail(auth, email),
+          resendVerification: () => {
+            if (!auth.currentUser) throw new Error('請先登入');
+            return sendEmailVerification(auth.currentUser);
+          },
+          async chatWithSeedling(message, history = []) {
+            const callable = httpsCallable(functions, 'chatWithSeedling', { timeout: 35000 });
+            const result = await callable({ message, history });
+            return result.data;
+          },
+          async saveReport(data, photoBlob = null, onProgress = () => {}) {
+            const user = auth.currentUser;
+            if (!user) throw new Error('請先登入');
+            const reportRef = doc(collection(db, 'reports'));
+            let photoPath = '';
+            if (photoBlob) {
+              if (photoBlob.size > 5 * 1024 * 1024) throw new Error('照片不得超過 5MB');
+              const mime = photoBlob.type;
+              if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) {
+                throw new Error('只接受 JPEG、PNG 或 WebP');
+              }
+              const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[mime];
+              photoPath = `reports/${user.uid}/${reportRef.id}.${ext}`;
+              await new Promise((resolve, reject) => {
+                const task = uploadBytesResumable(ref(storage, photoPath), photoBlob, {
+                  contentType: mime,
+                  customMetadata: { ownerUid: user.uid, reportId: reportRef.id }
+                });
+                let settled = false, watchdog;
+                const finish = (err) => {
+                  if (settled) return;
+                  settled = true;
+                  clearTimeout(watchdog);
+                  if (err) reject(err);
+                  else resolve();
+                };
+                const resetWatchdog = () => {
+                  clearTimeout(watchdog);
+                  watchdog = setTimeout(() => {
+                    task.cancel();
+                    finish(Object.assign(new Error('照片上傳超過 45 秒沒有進度，已停止上傳。請檢查網路及 Firebase Storage 設定。'), { code: 'storage/upload-stalled' }));
+                  }, 45000);
+                };
+                resetWatchdog();
+                task.on(
+                  'state_changed',
+                  (snap) => {
+                    resetWatchdog();
+                    onProgress({ stage: 'upload', percent: Math.round((snap.bytesTransferred / Math.max(snap.totalBytes, 1)) * 100) });
+                  },
+                  (err) => finish(err),
+                  () => finish()
+                );
+              });
+            }
+            const safe = {
+              schemaVersion: 2,
+              status: 'pending',
+              source: 'citizen_observation_unverified',
+              ownerUid: user.uid,
+              location: data.location,
+              category: data.category,
+              place: data.place || '',
+              observationDate: data.observationDate,
+              shadeObservation: data.shadeObservation,
+              description: data.description || '',
+              photoPath,
+              publicLocationConsent: data.publicLocationConsent === true,
+              publicPhotoConsent: data.publicPhotoConsent === true && !!photoPath,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp()
+            };
+            try {
+              onProgress({ stage: 'database' });
+              await setDoc(reportRef, safe);
+            } catch (err) {
+              if (photoPath) await deleteObject(ref(storage, photoPath)).catch(() => {});
+              throw err;
+            }
+            return reportRef.id;
+          },
+          async listMyReports() {
+            const user = auth.currentUser;
+            if (!user) return [];
+            const snap = await getDocs(query(collection(db, 'reports'), where('ownerUid', '==', user.uid)));
+            return snap.docs
+              .map((d) => ({ id: d.id, ...d.data() }))
+              .sort((a, b) => (b.observationDate || '').localeCompare(a.observationDate || ''));
+          },
+          async listPendingReports() {
+            const user = auth.currentUser;
+            if (!user) throw new Error('請先登入');
+            const token = await user.getIdTokenResult();
+            if (token.claims.admin !== true) throw new Error('權限不足');
+            const snap = await getDocs(query(collection(db, 'reports'), where('status', '==', 'pending')));
+            return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          },
+          async reviewReport(id, status) {
+            if (!['approved', 'rejected'].includes(status)) throw new Error('無效狀態');
+            const user = auth.currentUser;
+            if (!user) throw new Error('請先登入');
+            const token = await user.getIdTokenResult();
+            if (token.claims.admin !== true) throw new Error('權限不足');
+            await updateDoc(doc(db, 'reports', id), {
+              status,
+              updatedAt: serverTimestamp(),
+              reviewedAt: serverTimestamp(),
+              reviewedBy: user.uid
+            });
+          },
+          reportPhotoUrl: (path) => getDownloadURL(ref(storage, path)),
+          async listPublicReports() {
+            const callable = httpsCallable(functions, 'listPublicReports', { timeout: 30000 });
+            const response = await callable({});
+            if (!response?.data || !Array.isArray(response.data.reports)) {
+              throw new Error('公開回報資料格式錯誤');
+            }
+            return response.data;
+          },
+          async getCwaTemperature(params) {
+            const callable = httpsCallable(functions, 'getCwaTemperature', { timeout: 30000 });
+            const result = await callable(params);
+            return result.data;
+          },
+          async analyzeApprovedReports(county, town) {
+            const callable = httpsCallable(functions, 'analyzeApprovedReports', { timeout: 35000 });
+            const response = await callable({ county, town });
+            return response.data;
+          }
+        };
+      })();
+      firebaseClientPromise.catch(() => { firebaseClientPromise = null; });
+      return firebaseClientPromise;
+    }
+
+    /* =====================================================================
+       3. 共用資料快取與工具
+       ===================================================================== */
+    const TREE_COUNTS = {
+      '學勤路': { sidewalk: 162, median: 42 },
+      '學成路': { sidewalk: 225, median: 51 },
+      '學府路': { sidewalk: 215 },
+      '大學路': { sidewalk: 186 },
+      '三樹路': { sidewalk: 94, median: 34 },
+      '大義路': { sidewalk: 96 },
+      '國慶路': { sidewalk: 72 },
+      '龍埔路': { sidewalk: 143 }
+    };
+    const PEDESTRIAN_CLASSES = new Set(['footway', 'pedestrian', 'path', 'steps']);
+
+    let roadsGeoJsonCache = null;
+    async function loadRoadsGeoJson() {
+      if (roadsGeoJsonCache) return roadsGeoJsonCache;
+      const res = await fetch('./assets/data/roads.geojson');
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      roadsGeoJsonCache = await res.json();
+      return roadsGeoJsonCache;
+    }
+
+    let publicReportsCache = null;
+    async function getPublicReports() {
+      if (publicReportsCache && Date.now() - publicReportsCache.time < 90000) {
+        return publicReportsCache.promise;
+      }
+      const promise = loadFirebase().then((fb) => fb.listPublicReports());
+      publicReportsCache = { time: Date.now(), promise };
+      try {
+        return await promise;
+      } catch (err) {
+        publicReportsCache = null;
+        throw err;
+      }
+    }
+
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function localDateString() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    /* =====================================================================
+       4. 頁面模板與路由 (原 app.js)
+       ===================================================================== */
+    const app = document.querySelector('#app');
+    const nav = document.querySelector('#nav');
+    const menu = document.querySelector('#menu');
+
+    const intro = (label, title, desc) =>
+      `<span class="eyebrow">${label}</span><h1 class="section-title">${title}</h1><p class="lead">${desc}</p>`;
+    const homeTile = (icon, title, desc, route) =>
+      `<a class="home-tile" href="#${route}"><span class="home-tile-icon" aria-hidden="true">${icon}</span><span class="home-tile-copy"><strong>${title}</strong><small>${desc}</small></span><span class="home-tile-arrow" aria-hidden="true">↗</span></a>`;
+
+    const pages = {
+      home: () => `
+        <section class="hero">
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <span class="eyebrow">COOLCITY · TANJI</span>
+              <h1>多一點綠蔭，<br>城市更好走。</h1>
+              <p>找綠蔭、看氣溫、分享街道上的真實觀察。</p>
+              <div class="weather-box">
+                <div class="weather-title">
+                  <strong>查詢當地氣溫</strong>
+                  <small>中央氣象署測站觀測</small>
+                </div>
+                <div class="weather-controls">
+                  <button class="btn secondary" id="weather-locate" type="button">◎ 目前位置</button>
+                  <select id="weather-city" aria-label="選擇縣市"><option value="">選擇縣市</option></select>
+                  <select id="weather-district" aria-label="選擇行政區" disabled><option value="">選擇行政區</option></select>
+                  <button id="weather-search" class="btn secondary" type="button" disabled>查詢</button>
+                </div>
+                <div class="weather-strip" id="weather-strip" role="status" aria-live="polite" hidden>
+                  <span class="weather-temp" id="weather-temp">--°C</span>
+                  <span><small id="weather-meta"></small></span>
+                </div>
+                <small id="weather-help" role="status" aria-live="polite">選擇行政區，或使用目前位置查詢。</small>
+              </div>
+            </div>
+            <img class="hero-mascot" src="./assets/images/tanji-baby.jpg" alt="穿著綠色圍裙的碳吉寶寶" loading="eager">
+          </div>
+        </section>
+        <section class="container home-about">
+          <div class="home-about-heading">
+            <span class="eyebrow">ABOUT COOLCITY</span>
+            <h2>關於 CoolCity</h2>
+            <p>CoolCity 收集民眾對城市綠蔭與步行環境的觀察，讓需要改善的地方更容易被看見。從下面選擇你想做的事。</p>
+          </div>
+          <div class="home-tile-grid">
+            ${homeTile('◉', '綠蔭地圖', '看街道與已公開的現場回報', 'map')}
+            ${homeTile('✎', '綠蔭回報', '拍照、選地點，分享觀察', 'report')}
+            ${homeTile('↗', '步行探索', '北大特區通勤與散步路線試算', 'walk')}
+            ${homeTile('☺', '會員中心', '查看貢獻統計、回報與管理帳號', 'account')}
+          </div>
+        </section>`,
+
+      map: () => `
+        <section class="container">
+          ${intro('SHADE MAP', '綠蔭地圖', '看道路、行道樹紀錄，也看已通過審核的現場觀察。')}
+          <div class="map-tools">
+            <label class="switch-row"><input type="checkbox" id="map-show-reports" checked> 顯示已審核回報</label>
+            <span id="public-map-status" class="muted" role="status" aria-live="polite">正在載入回報…</span>
+          </div>
+          <div class="map-layout">
+            <div>
+              <div id="coolcity-map" class="coolcity-leaflet-box" role="application" aria-label="道路與已核准回報地圖"></div>
+              <div class="map-legend">
+                <span><i></i>道路線段</span>
+                <span class="ped"><i></i>步道與校內人行線段</span>
+                <span class="public-dot">● 已核准的現場觀察</span>
+              </div>
+              <p class="muted">道路類型不等於實際遮蔭程度；民眾觀察為個別回報，並非官方測量。地圖 © OpenStreetMap contributors。</p>
+            </div>
+            <aside class="panel map-detail-panel">
+              <h3>選取項目</h3>
+              <div id="road-detail"><p class="muted">點選道路或回報標記查看資訊。</p></div>
+              <details class="map-source">
+                <summary>資料來源與使用限制</summary>
+                <p class="muted">道路：OpenStreetMap／Geofabrik；已核准回報由 CoolCity 審核後呈現。過去回報座標採約略位置；新版回報經本人同意才公開精確地點與照片。</p>
+              </details>
+            </aside>
+          </div>
+          <details class="panel map-stats-box" id="map-stats-box">
+            <summary>查看已核准回報統計（調適分析）</summary>
+            <div id="map-stats-body" style="margin-top:12px;">
+              <p class="muted">載入統計資料中…</p>
+            </div>
+          </details>
+        </section>`,
+
+      report: () => `
+        <section class="container">
+          ${intro('CITIZEN REPORT', '綠蔭回報', '用手機拍照、確認地圖位置，再選擇現場情況。回報資料以單一觀察點記錄，不會直接當成整條道路的遮蔭狀態。')}
+          <div class="report-layout">
+            <div class="report-map-panel">
+              <div class="map-guide"><strong>確認位置</strong>點選地圖或使用目前位置；標記可以拖動微調。</div>
+              <div id="report-map" class="coolcity-leaflet-box" aria-label="選擇回報位置的互動地圖"></div>
+              <div class="location-tools">
+                <button class="btn" id="locate-me" type="button">◎ 使用目前位置</button>
+                <span id="selected-coordinates" aria-live="polite">尚未選擇位置</span>
+              </div>
+              <p class="muted">定位須經你授權，且可能有誤差；請在地圖上確認實際拍攝地點。地圖 © OpenStreetMap contributors。</p>
+            </div>
+            <section class="panel">
+              <h3>拍照與現況</h3>
+              <form id="report-form" class="form">
+                <div class="field">
+                  <label for="photo">現場照片</label>
+                  <input id="photo" type="file" accept="image/*">
+                  <small>可直接拍照或從相簿選擇。請避開人臉、車牌及住家資訊；照片會先在裝置內縮小。</small>
+                  <img id="photo-preview" class="photo-preview" alt="待回報的照片預覽" hidden>
+                </div>
+                <div class="field">
+                  <label for="kind">回報類型</label>
+                  <select id="kind" required>
+                    <option value="">請選擇</option>
+                    <option>遮蔭不足</option>
+                    <option>有樹蔭</option>
+                    <option>樹木修剪或移除</option>
+                    <option>步行空間問題</option>
+                    <option>其他觀察</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="shade">現場遮蔭情形</label>
+                  <select id="shade" required>
+                    <option value="">請選擇</option>
+                    <option>幾乎無遮蔭</option>
+                    <option>部分遮蔭</option>
+                    <option>較連續的遮蔭</option>
+                    <option>無法判斷</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="observed-at">觀察日期</label>
+                  <input id="observed-at" type="date" required>
+                </div>
+                <div class="field">
+                  <label for="place">地點補充（選填）</label>
+                  <input id="place" maxlength="120" placeholder="例如：公車站旁的人行道">
+                  <small>以地圖座標為主，不需要自行寫完整地址或道路名稱。</small>
+                </div>
+                <div class="field">
+                  <label for="detail">其他現場說明（選填）</label>
+                  <textarea id="detail" maxlength="600" placeholder="例如：樹冠很小、遮蔭不連續、步道旁沒有樹。"></textarea>
+                </div>
+                <label class="report-consent">
+                  <input id="public-consent" type="checkbox" required>
+                  <span>我了解：回報經審核通過後，<strong>我在地圖確認的實際座標</strong>及<strong>上傳的照片（如有）</strong>將公開供所有訪客查看。我確認照片不含人臉、車牌或住家等敏感資訊。</span>
+                </label>
+                <div class="actions">
+                  <button class="btn primary" type="submit">預覽回報</button>
+                  <button class="btn" id="clear-report" type="button">清除</button>
+                </div>
+              </form>
+              <div id="report-result" aria-live="polite"></div>
+              <div class="report-auth">
+                <h3>送出回報</h3>
+                <p class="muted">登入後即可送出；審核通過後，回報會顯示在公開地圖，並計入你的會員貢獻。</p>
+                <div class="actions">
+                  <a class="btn primary" href="#account">登入／註冊</a>
+                  <button class="btn" id="google-login" type="button">Google 快速登入</button>
+                  <button class="btn" id="google-logout" type="button" hidden>登出</button>
+                </div>
+                <p id="auth-status" class="muted" aria-live="polite">正在確認登入狀態…</p>
+                <button class="btn primary" id="submit-report" type="button" hidden>送出回報</button>
+                <p id="submit-status" aria-live="polite" class="muted"></p>
+              </div>
+            </section>
+          </div>
+        </section>`,
+
+      walk: () => `
+        <section class="container">
+          ${intro('COOLCITY · WALK', '找一條好走又少曬的路', '以北大特區與臺北大學校區路網示範，結合道路屬性、行道樹紀錄、已核准回報與時段日照進行試算。')}
+          <div class="route-shell">
+            <div class="panel route-controls">
+              <label for="route-start">從哪裡出發？</label>
+              <select id="route-start">
+                <option value="24.9472,121.3772">北大特區・學勤路／大義路口</option>
+                <option value="24.9456,121.3802">北大特區・學成路公車路段</option>
+                <option value="24.9496,121.3761">北大特區・學府路／大義路口</option>
+                <option value="24.9428,121.3754">臺北大學・三峽校區正門（大學路）</option>
+                <option value="24.9424,121.3686">臺北大學・心湖／環湖步道</option>
+                <option value="24.9398,121.3783">北大特區・三樹路／龍埔路口</option>
+                <option value="custom">在地圖上點選位置</option>
+              </select>
+
+              <label for="route-end">要去哪裡？</label>
+              <select id="route-end">
+                <option value="24.9424,121.3686">臺北大學・心湖／環湖步道</option>
+                <option value="24.9428,121.3754">臺北大學・三峽校區正門（大學路）</option>
+                <option value="24.9472,121.3772">北大特區・學勤路／大義路口</option>
+                <option value="24.9456,121.3802">北大特區・學成路公車路段</option>
+                <option value="24.9496,121.3761">北大特區・學府路／大義路口</option>
+                <option value="24.9398,121.3783">北大特區・三樹路／龍埔路口</option>
+                <option value="custom">在地圖上點選位置</option>
+              </select>
+
+              <label>步行偏好</label>
+              <div class="route-mode-grid" role="group" aria-label="步行偏好模式">
+                <button type="button" class="route-mode-btn" data-mode="commute" aria-pressed="true">通勤少曝曬</button>
+                <button type="button" class="route-mode-btn" data-mode="shade" aria-pressed="false">散步遮蔭優先</button>
+                <button type="button" class="route-mode-btn" data-mode="fastest" aria-pressed="false">最短距離</button>
+              </div>
+
+              <label for="route-time">出發時段（影響日照考量）</label>
+              <select id="route-time">
+                <option value="auto">自動依目前時間</option>
+                <option value="morning">早上通勤（07:00–10:00）</option>
+                <option value="midday">中午午後（10:00–16:00・日照最強）</option>
+                <option value="evening">傍晚夜間（16:00 後・日照減弱）</option>
+              </select>
+
+              <label class="route-check">
+                <input type="checkbox" id="route-avoid-steps">
+                <span>盡量避開階梯（長輩／推車友善）</span>
+              </label>
+
+              <div class="actions" style="margin-top:4px;">
+                <button type="button" class="btn primary" id="route-go" style="flex:1;">計算建議路線</button>
+                <button type="button" class="btn secondary" id="route-gps">◎ 我的位置</button>
+              </div>
+
+              <p id="route-status" aria-live="polite" class="muted" style="margin:2px 0 0;">可直接選點，或在地圖上依序點選起點與終點。</p>
+              <div id="route-summary" class="route-cards"></div>
+              <p class="muted" style="font-size:11.5px;margin:2px 0 0;">路線由公開路網、行道樹紀錄與民眾回報試算，不代表逐段精確樹冠測量，實際通行請以現場為準。</p>
+            </div>
+            <div>
+              <div id="route-map" class="coolcity-leaflet-box" aria-label="步行路線地圖"></div>
+              <div class="route-legend">
+                <span><i style="background:#1d7251;"></i>建議步行路線</span>
+                <span><i style="background:#7a8a94; border-top: 2px dashed #7a8a94; height:0;"></i>最短距離對照</span>
+                <span style="color:#1f8055;font-weight:650;">● 已核准回報點</span>
+              </div>
+            </div>
+          </div>
+        </section>`,
+
+      account: () => `
+        <section class="container account-page">
+          <span class="eyebrow">COOLCITY · ACCOUNT</span>
+          <h1 class="section-title">會員中心</h1>
+          <div class="panel account-shell">
+            <div id="member-content"><p class="muted" style="text-align:center;">正在讀取會員資料…</p></div>
+            <div id="member-email-panel">
+              <div class="member-auth-modes" role="group" aria-label="登入或註冊">
+                <button class="btn" id="member-mode-login" type="button" aria-pressed="true">登入</button>
+                <button class="btn" id="member-mode-register" type="button" aria-pressed="false">建立帳號</button>
+              </div>
+              <form id="member-email-form" class="form">
+                <div class="field" id="member-name-field" hidden>
+                  <label for="member-name">顯示名稱</label>
+                  <input id="member-name" autocomplete="nickname" maxlength="60">
+                </div>
+                <div class="field">
+                  <label for="member-email">電子郵件</label>
+                  <input id="member-email" type="email" autocomplete="email" required>
+                </div>
+                <div class="field" id="member-password-field">
+                  <label for="member-password">密碼</label>
+                  <input id="member-password" type="password" minlength="6" autocomplete="current-password" required>
+                </div>
+                <button class="btn primary member-main-submit" id="member-email-submit" type="submit">登入</button>
+              </form>
+              <button class="member-text-link" id="member-mode-reset" type="button" aria-pressed="false">忘記密碼？</button>
+              <div class="member-separator"><span>或</span></div>
+              <button class="btn member-google" id="member-login" type="button" hidden>使用 Google 登入</button>
+            </div>
+            <div class="member-actions">
+              <button class="btn" id="member-verify" type="button" hidden>重寄驗證信</button>
+              <button class="btn secondary" id="member-logout" type="button" hidden>登出</button>
+            </div>
+            <p id="member-status" class="muted" role="status" aria-live="polite"></p>
+          </div>
+        </section>`
+    };
+
+    function render() {
+      const raw = location.hash.replace('#', '') || 'home';
+      const page = raw === 'analysis' ? 'map' : raw;
+      if (raw === 'analysis') {
+        location.replace('#map');
+        return;
+      }
+      try {
+        app.innerHTML = (pages[page] || pages.home)();
+      } catch (err) {
+        console.error('CoolCity render error:', err);
+        app.innerHTML = '<section class="container"><h1>頁面暫時無法顯示</h1><p class="muted">請重新整理或返回首頁。</p><a class="btn primary" href="#home">返回首頁</a></section>';
+        return;
+      }
+      document.querySelectorAll('nav a').forEach((a) => a.classList.toggle('active', a.dataset.page === page));
+      nav.classList.remove('open');
+      menu.setAttribute('aria-expanded', 'false');
+      const titleMap = { map: '綠蔭地圖', report: '綠蔭回報', walk: '步行探索', account: '會員中心' };
+      document.title = page === 'home' ? 'CoolCity｜都市高溫調適與綠蔭改善共創平台' : `${titleMap[page] || 'CoolCity'}｜CoolCity`;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
+      try {
+        if (page === 'home') initWeather();
+        if (page === 'map') initMap();
+        if (page === 'report') initReport().catch((e) => console.error('Report init error:', e));
+        if (page === 'walk') initWalk();
+        if (page === 'account') initAccount();
+      } catch (err) {
+        console.error('CoolCity page init error:', err);
+        const notice = document.createElement('p');
+        notice.className = 'notice';
+        notice.textContent = '部分互動功能暫時無法載入，其他頁面仍可瀏覽。';
+        app.prepend(notice);
+      }
+    }
+
+    menu.addEventListener('click', () => {
+      const open = nav.classList.toggle('open');
+      menu.setAttribute('aria-expanded', String(open));
+    });
+    window.addEventListener('hashchange', render);
+
+    /* =====================================================================
+       5. 首頁氣溫查詢 (CWA Firebase Callable)
+       ===================================================================== */
+    function initWeather() {
+      const temp = document.getElementById('weather-temp');
+      const meta = document.getElementById('weather-meta');
+      const strip = document.getElementById('weather-strip');
+      const county = document.getElementById('weather-city');
+      const district = document.getElementById('weather-district');
+      const search = document.getElementById('weather-search');
+      const btn = document.getElementById('weather-locate');
+      const help = document.getElementById('weather-help');
+      if (!temp || !county || !district || !search) return;
+
+      for (const city of Object.keys(TAIWAN_DISTRICTS)) county.add(new Option(city, city));
+
+      let serial = 0;
+      async function load(params) {
+        const id = ++serial;
+        strip.hidden = false;
+        temp.textContent = '…';
+        meta.textContent = '正在取得中央氣象署觀測資料';
+        try {
+          const cloud = await loadFirebase();
+          const data = await cloud.getCwaTemperature(params);
+          if (id !== serial) return;
+          temp.textContent = Number(data.temperature).toFixed(1) + '°C';
+          const place = (data.county || '') + (data.town || '');
+          meta.textContent = `${data.stationName}測站 · ${place} · ${String(data.observedAt || '').replace('T', ' ').replace('+08:00', '')} · 中央氣象署實測${data.nearby ? '（鄰近測站）' : ''}`;
+          help.textContent = data.nearby
+            ? '查詢地點無可用測站，顯示鄰近測站的實際觀測值。'
+            : '顯示氣象測站的實際觀測值，不代表整個行政區的氣溫。';
+        } catch (e) {
+          if (id !== serial) return;
+          temp.textContent = '--°C';
+          meta.textContent = e.message?.includes('not-found')
+            ? '目前沒有可用的測站觀測資料。'
+            : '中央氣象署氣溫暫時無法取得，請稍後再試。';
+          console.warn('CWA weather error:', e.code || e.message);
+        }
+      }
+
+      county.addEventListener('change', () => {
+        district.replaceChildren(new Option('選擇行政區', ''));
+        for (const name of (TAIWAN_DISTRICTS[county.value] || [])) district.add(new Option(name, name));
+        district.disabled = !county.value;
+        search.disabled = true;
+      });
+      district.addEventListener('change', () => { search.disabled = !district.value; });
+      search.addEventListener('click', () => {
+        if (county.value && district.value) load({ county: county.value, town: district.value });
+      });
+      btn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          help.textContent = '裝置不支援定位，請改選行政區。';
+          return;
+        }
+        help.textContent = '正在取得位置…';
+        navigator.geolocation.getCurrentPosition(
+          (p) => load({ latitude: p.coords.latitude, longitude: p.coords.longitude }),
+          () => { help.textContent = '無法取得位置，請改選行政區。'; },
+          { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }
+        );
+      });
+    }
+
+    /* =====================================================================
+       6. 綠蔭地圖與內嵌調適分析統計
+       ===================================================================== */
+    function renderMapStats(reports, limited) {
+      const box = document.getElementById('map-stats-body');
+      if (!box) return;
+      if (!reports.length) {
+        box.innerHTML = '<p class="muted">目前還沒有已核准的回報；有資料後會自動整理統計。</p>';
+        return;
+      }
+      const countBy = (field) => {
+        const map = new Map();
+        for (const r of reports) {
+          const k = r[field] || '未分類';
+          map.set(k, (map.get(k) || 0) + 1);
+        }
+        return [...map.entries()].sort((a, b) => b[1] - a[1]);
+      };
+      const buildBars = (pairs) => {
+        const max = Math.max(...pairs.map((p) => p[1]), 1);
+        const wrap = document.createElement('div');
+        wrap.className = 'analysis-bars';
+        for (const [label, num] of pairs) {
+          const row = document.createElement('div');
+          row.className = 'analysis-bar-row';
+          const head = document.createElement('div');
+          head.className = 'analysis-bar-head';
+          const sp = document.createElement('span'); sp.textContent = label;
+          const st = document.createElement('strong'); st.textContent = String(num);
+          head.append(sp, st);
+          const track = document.createElement('div'); track.className = 'analysis-bar-track';
+          const fill = document.createElement('div'); fill.className = 'analysis-bar-fill';
+          fill.style.width = `${(num / max) * 100}%`;
+          track.append(fill);
+          row.append(head, track);
+          wrap.append(row);
+        }
+        return wrap;
+      };
+
+      const shadeLack = reports.filter((x) => x.category === '遮蔭不足').length;
+      const hasTree = reports.filter((x) => x.category === '有樹蔭').length;
+
+      box.replaceChildren();
+      const metrics = document.createElement('div');
+      metrics.className = 'analysis-metrics';
+      metrics.innerHTML = `
+        <article class="metric"><strong>${reports.length}</strong><span>已核准觀察（本次載入）</span></article>
+        <article class="metric"><strong>${shadeLack}</strong><span>回報遮蔭不足</span></article>
+        <article class="metric"><strong>${hasTree}</strong><span>回報有樹蔭</span></article>`;
+      const grid = document.createElement('div');
+      grid.className = 'analysis-grid';
+      const p1 = document.createElement('div');
+      p1.innerHTML = '<h4 style="margin:0 0 10px;font-size:14px;">回報類型分布</h4>';
+      p1.append(buildBars(countBy('category')));
+      const p2 = document.createElement('div');
+      p2.innerHTML = '<h4 style="margin:0 0 10px;font-size:14px;">現場遮蔭情形</h4>';
+      p2.append(buildBars(countBy('shadeObservation')));
+      grid.append(p1, p2);
+
+      const note = document.createElement('p');
+      note.className = 'muted';
+      note.style.marginTop = '12px';
+      note.textContent = '資料僅含已核准的民眾觀察（最多顯示近期 250 筆），不代表城市整體遮蔭比例，也不等於官方測量。' + (limited ? ' 本次資料已達顯示上限。' : '');
+      box.append(metrics, grid, note);
+    }
+
+    async function initMap() {
+      const el = document.querySelector('#coolcity-map');
+      if (!el) return;
+      if (!window.L) {
+        el.textContent = '地圖程式無法載入，請檢查網路連線。';
+        return;
+      }
+      const map = L.map(el, { scrollWheelZoom: true, zoomControl: true, preferCanvas: true }).setView([24.946, 121.377], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+        maxZoom: 19
+      }).addTo(map);
+
+      try {
+        const data = await loadRoadsGeoJson();
+        const layer = L.geoJSON(data, {
+          style: (f) => ({
+            color: PEDESTRIAN_CLASSES.has(f.properties?.fclass) ? '#d88435' : '#287da3',
+            weight: PEDESTRIAN_CLASSES.has(f.properties?.fclass) ? 3 : 4,
+            opacity: 0.85
+          }),
+          onEachFeature: (f, l) => {
+            l.on('click', () => {
+              const p = f.properties || {};
+              const name = p.name || '未命名線段';
+              const count = TREE_COUNTS[name];
+              const isPed = PEDESTRIAN_CLASSES.has(p.fclass);
+              const div = document.querySelector('#road-detail');
+              if (!div) return;
+              div.replaceChildren();
+              const h = document.createElement('h4'); h.style.margin = '0 0 8px'; h.textContent = name;
+              const typ = document.createElement('p'); typ.textContent = 'OSM 類型：' + (p.fclass || '未分類') + (isPed ? '（行人相關）' : '（道路）');
+              const id = document.createElement('p'); id.className = 'muted'; id.textContent = 'OSM ID：' + (p.osm_id || '未提供');
+              const tr = document.createElement('p');
+              tr.textContent = count
+                ? `新北市政府道路層級行道樹紀錄：人行道 ${count.sidewalk || 0} 株${count.median !== undefined ? '、中央分隔島 ' + count.median + ' 株' : ''}。此數量不代表所選單一線段上的樹木。`
+                : '目前未對應到此道路名稱的行道樹統計（不代表沒有樹）。';
+              const note = document.createElement('p'); note.className = 'muted'; note.textContent = '遮蔭狀況：尚待現地確認。';
+              div.append(h, typ, id, tr, note);
+            });
+          }
+        }).addTo(map);
+        if (layer.getBounds().isValid()) map.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 16 });
+      } catch (e) {
+        el.insertAdjacentHTML('beforeend', '<div class="map-error">道路資料載入失敗。請確認 assets/data/roads.geojson 已保留在儲存庫中。</div>');
+        console.error(e);
+      }
+
+      const reportToggle = document.getElementById('map-show-reports');
+      const reportStatus = document.getElementById('public-map-status');
+      const markers = L.layerGroup().addTo(map);
+
+      const showDetail = (item) => {
+        const div = document.getElementById('road-detail');
+        if (!div) return;
+        div.replaceChildren();
+        const title = document.createElement('h4');
+        title.style.margin = '0 0 8px';
+        title.textContent = item.category || '已審核現場回報';
+        div.append(title);
+        for (const [label, value] of [
+          ['觀察日期', item.observationDate],
+          ['遮蔭情況', item.shadeObservation],
+          ['位置', item.precise ? '回報時確認的位置' : '約略位置（已模糊化）']
+        ]) {
+          const row = document.createElement('p');
+          const b = document.createElement('strong');
+          b.textContent = label + '：';
+          row.append(b, document.createTextNode(value || '未提供'));
+          div.append(row);
+        }
+        if (item.hasPhoto && item.id) {
+          const photo = document.createElement('img');
+          photo.className = 'map-report-photo';
+          photo.loading = 'lazy';
+          photo.alt = '已核准並同意公開的現場照片';
+          photo.src = `${PUBLIC_PHOTO_ENDPOINT}?id=${encodeURIComponent(item.id)}`;
+          photo.onerror = () => { photo.replaceWith(document.createTextNode('照片目前無法載入。')); };
+          div.append(photo);
+        }
+        const note = document.createElement('p');
+        note.className = 'muted';
+        note.textContent = '這是經審核的民眾觀察，非官方測量。精確位置與照片僅在回報者事先同意時公開。';
+        div.append(note);
+      };
+
+      reportToggle.addEventListener('change', () => {
+        if (reportToggle.checked) markers.addTo(map);
+        else map.removeLayer(markers);
+      });
+
+      try {
+        const result = await getPublicReports();
+        if (!document.getElementById('coolcity-map')) return;
+        for (const item of result.reports) {
+          if (!Number.isFinite(item.lat) || !Number.isFinite(item.lon)) continue;
+          const m = L.circleMarker([item.lat, item.lon], {
+            radius: 8, color: '#fff', weight: 2, fillColor: '#1f8055', fillOpacity: 0.95
+          });
+          m.bindTooltip(item.category || '現場觀察');
+          m.on('click', () => showDetail(item));
+          markers.addLayer(m);
+        }
+        reportStatus.textContent = `已載入 ${result.reports.length} 筆已核准回報${result.limited ? '（僅顯示部分資料）' : ''}`;
+        renderMapStats(result.reports, result.limited);
+      } catch (err) {
+        console.warn('公開回報載入失敗:', err);
+        reportStatus.textContent = err.code === 'functions/not-found'
+          ? '公開回報功能尚未部署，地圖仍可正常使用。'
+          : '已審核回報暫時無法載入，道路地圖仍可使用。';
+        const statsBody = document.getElementById('map-stats-body');
+        if (statsBody) statsBody.innerHTML = '<p class="muted">目前無法載入統計資料。</p>';
+      }
+
+      requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+      setTimeout(() => map.invalidateSize({ pan: false }), 250);
+    }
+
+    /* =====================================================================
+       7. 綠蔭回報頁面
+       ===================================================================== */
+    async function initReport() {
+      const el = document.querySelector('#report-map');
+      if (!el) return;
+      const form = document.querySelector('#report-form');
+      const out = document.querySelector('#report-result');
+      const status = document.querySelector('#selected-coordinates');
+      const submitBtn = document.querySelector('#submit-report');
+      const submitStatus = document.querySelector('#submit-status');
+      const photoInput = document.querySelector('#photo');
+      const photoPreview = document.querySelector('#photo-preview');
+      const date = document.querySelector('#observed-at');
+      date.value = localDateString();
+      date.max = date.value;
+
+      let point = null, marker = null, reportMap = null, photoBlob = null, previewUrl = null;
+      let currentRecord = null, currentUser = null, cloud = null, photoGeneration = 0;
+
+      const say = (msg) => { submitStatus.textContent = msg; };
+      const resetPreview = () => {
+        currentRecord = null;
+        out.replaceChildren();
+        submitBtn.disabled = true;
+        submitBtn.hidden = true;
+      };
+      form.addEventListener('input', resetPreview);
+      form.addEventListener('change', resetPreview);
+
+      const updatePoint = (latlng) => {
+        point = { lat: Number(latlng.lat.toFixed(6)), lng: Number(latlng.lng.toFixed(6)) };
+        if (marker) marker.setLatLng(latlng);
+        else marker = L.marker(latlng, { draggable: true }).addTo(reportMap).on('dragend', (e) => updatePoint(e.target.getLatLng()));
+        status.textContent = `已選位置：${point.lat}, ${point.lng}（可拖動標記）`;
+        resetPreview();
+      };
+
+      if (window.L) {
+        reportMap = L.map(el, { zoomControl: true, scrollWheelZoom: true }).setView([24.946, 121.377], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+          maxZoom: 19
+        }).addTo(reportMap);
+        reportMap.on('click', (e) => updatePoint(e.latlng));
+        requestAnimationFrame(() => reportMap.invalidateSize());
+        setTimeout(() => reportMap.invalidateSize(), 200);
+      } else {
+        el.textContent = '地圖程式無法載入，請檢查網路連線。';
+      }
+
+      document.querySelector('#locate-me').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          say('這個瀏覽器不支援定位，請直接在地圖選點。');
+          return;
+        }
+        say('正在取得目前位置…');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!reportMap) { say('地圖尚未載入，請確認網路連線。'); return; }
+            const ll = L.latLng(pos.coords.latitude, pos.coords.longitude);
+            reportMap.setView(ll, 17);
+            updatePoint(ll);
+            say('已取得目前位置，請確認標記是否位於實際觀察處。');
+          },
+          () => say('無法取得定位。請允許定位權限，或直接在地圖選點。'),
+          { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
+        );
+      });
+
+      async function shrinkPhoto(file) {
+        if (!file.type.startsWith('image/')) throw new Error('請選擇圖片檔案。');
+        if (file.size > 20 * 1024 * 1024) throw new Error('照片請勿超過 20 MB。');
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        bitmap.close();
+        return new Promise((resolve, reject) =>
+          canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('照片處理失敗。'))), 'image/jpeg', 0.76)
+        );
+      }
+
+      photoInput.addEventListener('change', async () => {
+        const gen = ++photoGeneration;
+        resetPreview();
+        photoBlob = null;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        photoPreview.hidden = true;
+        const file = photoInput.files?.[0];
+        if (!file) return;
+        try {
+          say('正在縮小照片…');
+          const converted = await shrinkPhoto(file);
+          if (gen !== photoGeneration) return;
+          photoBlob = converted;
+          previewUrl = URL.createObjectURL(photoBlob);
+          photoPreview.src = previewUrl;
+          photoPreview.hidden = false;
+          say(`照片已準備好（約 ${Math.round(photoBlob.size / 1024)} KB），尚未上傳。`);
+        } catch (e) {
+          if (gen !== photoGeneration) return;
+          photoInput.value = '';
+          say(e.message);
+        }
+      });
+
+      document.querySelector('#clear-report').addEventListener('click', () => {
+        photoGeneration++;
+        form.reset();
+        date.value = localDateString();
+        resetPreview();
+        point = null;
+        photoBlob = null;
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
+        photoPreview.hidden = true;
+        if (marker && reportMap) { reportMap.removeLayer(marker); marker = null; }
+        status.textContent = '尚未選擇位置';
+        say('');
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        resetPreview();
+        if (!form.reportValidity()) return;
+        if (!point) { say('請先在地圖上選擇實際觀察位置。'); return; }
+        currentRecord = {
+          schemaVersion: 2,
+          status: 'pending',
+          source: 'citizen_observation_unverified',
+          location: { type: 'Point', coordinates: [point.lng, point.lat] },
+          category: document.querySelector('#kind').value,
+          place: document.querySelector('#place').value.trim(),
+          observationDate: date.value,
+          shadeObservation: document.querySelector('#shade').value,
+          description: document.querySelector('#detail').value.trim(),
+          publicLocationConsent: document.querySelector('#public-consent').checked,
+          publicPhotoConsent: document.querySelector('#public-consent').checked && !!photoBlob
+        };
+        const heading = document.createElement('h3');
+        heading.textContent = '回報預覽（尚未送出）';
+        out.append(heading);
+        for (const [label, value] of [
+          ['座標', `${point.lat}, ${point.lng}`],
+          ['類型', currentRecord.category],
+          ['日期', currentRecord.observationDate],
+          ['遮蔭', currentRecord.shadeObservation],
+          ['補充地點', currentRecord.place || '未填'],
+          ['其他說明', currentRecord.description || '未填'],
+          ['照片', photoBlob ? '已選擇；審核通過後將公開' : '未選擇'],
+          ['公開位置', '已同意公開精確座標']
+        ]) {
+          const row = document.createElement('p');
+          const b = document.createElement('strong');
+          b.textContent = label + '：';
+          row.append(b, document.createTextNode(value));
+          out.append(row);
+        }
+        const download = document.createElement('button');
+        download.type = 'button';
+        download.className = 'btn';
+        download.textContent = '下載 JSON 草稿（不含照片）';
+        download.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ ...currentRecord, status: 'draft_unsubmitted' }, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'coolcity-report-draft.json';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+        });
+        const advanced = document.createElement('details');
+        advanced.style.marginTop = '10px';
+        const summary = document.createElement('summary');
+        summary.textContent = '其他選項';
+        summary.style.cursor = 'pointer';
+        summary.style.fontSize = '12.5px';
+        advanced.append(summary, download);
+        out.append(advanced);
+
+        submitBtn.disabled = !currentUser;
+        submitBtn.hidden = !currentUser;
+        say(currentUser ? '確認資料後即可點下方「送出回報」。' : '請先登入帳號後，即可送出回報。');
+      });
+
+      submitBtn.addEventListener('click', async () => {
+        if (!currentRecord || !currentUser || !cloud) return;
+        say('正在送出回報…');
+        submitBtn.disabled = true;
+        try {
+          await cloud.saveReport(currentRecord, photoBlob, (progress) => {
+            if (progress.stage === 'upload') say(`正在上傳照片… ${progress.percent}%`);
+            else if (progress.stage === 'database') say('照片上傳完成，正在儲存回報資料…');
+          });
+          say('已收到回報，正在等待審核！你可以到「會員中心」查看你的回報與貢獻統計。');
+          currentRecord = null;
+          submitBtn.hidden = true;
+          out.replaceChildren();
+        } catch (e) {
+          console.error('回報送出失敗:', e.code, e);
+          const code = e.code || '';
+          const detail =
+            code === 'storage/unauthorized' ? '照片上傳遭 Firebase Storage 拒絕，請檢查 Storage Rules。' :
+            code === 'storage/upload-stalled' ? e.message :
+            code === 'permission-denied' ? 'Firestore 權限不足，請確認 firestore.rules 已更新允許 publicLocationConsent 與 publicPhotoConsent 欄位。' :
+            code === 'storage/quota-exceeded' ? '照片儲存空間額度不足。' :
+            code === 'storage/retry-limit-exceeded' ? '照片上傳逾時，請檢查網路。' :
+            `回報未送出：${code || e.message || '未知錯誤'}`;
+          say(detail);
+          submitBtn.disabled = false;
+        }
+      });
+
+      try {
+        cloud = await loadFirebase();
+        cloud.watchAuth((user) => {
+          currentUser = user;
+          const authStatus = document.querySelector('#auth-status');
+          if (!authStatus) return;
+          authStatus.textContent = user ? `已登入：${user.displayName || user.email || 'Google 使用者'}` : '尚未登入';
+          document.querySelector('#google-login').hidden = !!user;
+          document.querySelector('#google-logout').hidden = !user;
+          submitBtn.hidden = !user || !currentRecord;
+          submitBtn.disabled = !user || !currentRecord;
+        });
+        document.querySelector('#google-login').addEventListener('click', async () => {
+          try { await cloud.loginGoogle(); }
+          catch (e) { say('Google 登入失敗：' + (e.code || e.message)); }
+        });
+        document.querySelector('#google-logout').addEventListener('click', () => cloud.logout());
+      } catch (e) {
+        const authStatus = document.querySelector('#auth-status');
+        if (authStatus) authStatus.textContent = 'Firebase SDK 無法載入，僅能使用本機草稿。';
+        say(e.message);
+      }
+    }
+
+    /* =====================================================================
+       8. 步行探索（升級版：北大特區＋臺北大學校區本地加權路網＋OSRM 備援）
+       ===================================================================== */
+    let localGraphCache = null;
+
+    function buildWalkGraph(geojson) {
+      if (localGraphCache) return localGraphCache;
+      const nodes = [];
+      const nodeMap = new Map();
+      const adj = new Map();
+
+      // 將極接近的座標點對齊（約 5.5 公尺格網），避免 OSM 微小斷點
+      const getNodeId = (lat, lon) => {
+        const key = `${Math.round(lat * 20000)},${Math.round(lon * 20000)}`;
+        if (nodeMap.has(key)) return nodeMap.get(key);
+        const id = nodes.length;
+        nodes.push({ id, lat, lon });
+        nodeMap.set(key, id);
+        adj.set(id, []);
+        return id;
+      };
+
+      const addEdge = (u, v, meta) => {
+        if (u === v) return;
+        adj.get(u).push({ to: v, ...meta });
+        adj.get(v).push({ to: u, ...meta });
+      };
+
+      for (const f of geojson.features || []) {
+        if (f.geometry?.type !== 'LineString') continue;
+        const coords = f.geometry.coordinates || [];
+        const p = f.properties || {};
+        const fclass = p.fclass || 'unclassified';
+        const name = p.name || '';
+        const treeInfo = TREE_COUNTS[name];
+        const treeScore = treeInfo ? Math.min(1, ((treeInfo.sidewalk || 0) + (treeInfo.median || 0) * 0.5) / 260) : 0;
+
+        for (let i = 0; i < coords.length - 1; i++) {
+          const [lon1, lat1] = coords[i];
+          const [lon2, lat2] = coords[i + 1];
+          const dist = haversineMeters(lat1, lon1, lat2, lon2);
+          if (dist < 0.2) continue;
+          const u = getNodeId(lat1, lon1);
+          const v = getNodeId(lat2, lon2);
+          addEdge(u, v, {
+            dist,
+            fclass,
+            name,
+            treeScore,
+            midLat: (lat1 + lat2) / 2,
+            midLon: (lon1 + lon2) / 2,
+            isCampus: name.includes('環湖') || name.includes('黑森林') || name.includes('環校') || name.includes('大道') || name.includes('心湖') || name.includes('臨水')
+          });
+        }
+      }
+
+      // 輕量空間格網補接（將 24 公尺內原本沒有直接相連的端點補上過街連結，讓路口人行道與車道可互通）
+      const cellSize = 0.00025; // 約 25-28m
+      const grid = new Map();
+      for (const n of nodes) {
+        const cx = Math.floor(n.lat / cellSize);
+        const cy = Math.floor(n.lon / cellSize);
+        const key = `${cx},${cy}`;
+        if (!grid.has(key)) grid.set(key, []);
+        grid.get(key).push(n);
+      }
+      for (const n of nodes) {
+        const cx = Math.floor(n.lat / cellSize);
+        const cy = Math.floor(n.lon / cellSize);
+        const existing = new Set(adj.get(n.id).map((e) => e.to));
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const bucket = grid.get(`${cx + dx},${cy + dy}`);
+            if (!bucket) continue;
+            for (const other of bucket) {
+              if (other.id <= n.id || existing.has(other.id)) continue;
+              const d = haversineMeters(n.lat, n.lon, other.lat, other.lon);
+              if (d <= 22) {
+                addEdge(n.id, other.id, {
+                  dist: d,
+                  fclass: 'crossing',
+                  name: '',
+                  treeScore: 0.1,
+                  midLat: (n.lat + other.lat) / 2,
+                  midLon: (n.lon + other.lon) / 2,
+                  isCampus: false
+                });
+              }
+            }
+          }
+        }
+      }
+
+      localGraphCache = { nodes, adj };
+      return localGraphCache;
+    }
+
+    function findNearestNode(graph, lat, lon) {
+      let best = null, bestDist = Infinity;
+      for (const n of graph.nodes) {
+        const d = haversineMeters(lat, lon, n.lat, n.lon);
+        if (d < bestDist) { bestDist = d; best = n; }
+      }
+      return { node: best, dist: bestDist };
+    }
+
+    function getSunIntensity(timeSetting) {
+      let slot = timeSetting;
+      if (slot === 'auto') {
+        const hr = new Date().getHours();
+        if (hr >= 7 && hr < 10) slot = 'morning';
+        else if (hr >= 10 && hr < 16) slot = 'midday';
+        else slot = 'evening';
+      }
+      if (slot === 'midday') return { slot, factor: 1.35, label: '中午午後日照強' };
+      if (slot === 'morning') return { slot, factor: 1.0, label: '早上通勤時段' };
+      return { slot, factor: 0.35, label: '傍晚夜間日照弱' };
+    }
+
+    function runDijkstra(graph, startId, endId, costFn) {
+      const dist = new Float64Array(graph.nodes.length).fill(Infinity);
+      const prev = new Int32Array(graph.nodes.length).fill(-1);
+      const prevEdge = new Array(graph.nodes.length).fill(null);
+      dist[startId] = 0;
+
+      // 簡易二叉最小堆
+      const heap = [{ id: startId, d: 0 }];
+      const pop = () => {
+        const top = heap[0];
+        const last = heap.pop();
+        if (heap.length) {
+          heap[0] = last;
+          let i = 0;
+          while (true) {
+            let l = 2 * i + 1, r = 2 * i + 2, s = i;
+            if (l < heap.length && heap[l].d < heap[s].d) s = l;
+            if (r < heap.length && heap[r].d < heap[s].d) s = r;
+            if (s === i) break;
+            [heap[i], heap[s]] = [heap[s], heap[i]];
+            i = s;
+          }
+        }
+        return top;
+      };
+      const push = (item) => {
+        heap.push(item);
+        let i = heap.length - 1;
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          if (heap[p].d <= heap[i].d) break;
+          [heap[p], heap[i]] = [heap[i], heap[p]];
+          i = p;
+        }
+      };
+
+      while (heap.length) {
+        const { id, d } = pop();
+        if (d > dist[id]) continue;
+        if (id === endId) break;
+        for (const edge of graph.adj.get(id)) {
+          const nd = d + costFn(edge);
+          if (nd < dist[edge.to]) {
+            dist[edge.to] = nd;
+            prev[edge.to] = id;
+            prevEdge[edge.to] = edge;
+            push({ id: edge.to, d: nd });
+          }
+        }
+      }
+      if (!Number.isFinite(dist[endId])) return null;
+
+      const coords = [];
+      const edges = [];
+      let cur = endId;
+      while (cur !== -1) {
+        const n = graph.nodes[cur];
+        coords.push([n.lat, n.lon]);
+        if (prevEdge[cur]) edges.push(prevEdge[cur]);
+        cur = prev[cur];
+      }
+      coords.reverse();
+      edges.reverse();
+      const totalDist = edges.reduce((s, e) => s + e.dist, 0);
+      return { coords, edges, totalDist };
+    }
+
+    function evaluateRouteReports(edges, reports) {
+      let shadeGood = 0, shadePoor = 0, stepDist = 0, pedDist = 0, treeWeighted = 0, totalDist = 0;
+      const seenGood = new Set(), seenPoor = new Set();
+      for (const e of edges) {
+        totalDist += e.dist;
+        if (e.fclass === 'steps') stepDist += e.dist;
+        if (PEDESTRIAN_CLASSES.has(e.fclass) || e.isCampus) pedDist += e.dist;
+        treeWeighted += e.dist * (e.isCampus ? 0.85 : e.treeScore);
+        for (const r of reports) {
+          if (!Number.isFinite(r.lat) || !Number.isFinite(r.lon)) continue;
+          const d = haversineMeters(e.midLat, e.midLon, r.lat, r.lon);
+          if (d <= 55) {
+            if (r.category === '有樹蔭' || r.shadeObservation === '較連續的遮蔭') seenGood.add(r.id || `${r.lat},${r.lon}`);
+            else if (r.category === '遮蔭不足' || r.category === '樹木修剪或移除' || r.shadeObservation === '幾乎無遮蔭') seenPoor.add(r.id || `${r.lat},${r.lon}`);
+          }
+        }
+      }
+      shadeGood = seenGood.size;
+      shadePoor = seenPoor.size;
+      const baseRatio = totalDist ? treeWeighted / totalDist : 0;
+      const score = Math.max(10, Math.min(98, Math.round(45 + baseRatio * 38 + shadeGood * 7 - shadePoor * 9 + (pedDist / Math.max(totalDist, 1)) * 12)));
+      return { shadeGood, shadePoor, stepDist: Math.round(stepDist), score };
+    }
+
+    function initWalk() {
+      const el = document.getElementById('route-map');
+      if (!el || !window.L) return;
+      const map = L.map(el).setView([24.9442, 121.374], 15);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      const startEl = document.getElementById('route-start');
+      const endEl = document.getElementById('route-end');
+      const timeEl = document.getElementById('route-time');
+      const avoidStepsEl = document.getElementById('route-avoid-steps');
+      const status = document.getElementById('route-status');
+      const summary = document.getElementById('route-summary');
+      const modeBtns = [...document.querySelectorAll('.route-mode-btn')];
+
+      let mode = 'commute';
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          mode = btn.dataset.mode;
+          modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
+
+      let start = null, end = null, routeLayers = [], markers = [], approvedReports = [];
+      const reportLayer = L.layerGroup().addTo(map);
+
+      // 背景預載已核准回報，供路線加權與標記呈現
+      getPublicReports().then((res) => {
+        approvedReports = res.reports || [];
+        for (const r of approvedReports) {
+          if (!Number.isFinite(r.lat) || !Number.isFinite(r.lon)) continue;
+          L.circleMarker([r.lat, r.lon], {
+            radius: 5, color: '#fff', weight: 1.5,
+            fillColor: r.category === '遮蔭不足' || r.category === '樹木修剪或移除' ? '#d46a2c' : '#1f8055',
+            fillOpacity: 0.9
+          }).bindTooltip(`${r.category || '民眾回報'}（${r.shadeObservation || ''}）`).addTo(reportLayer);
+        }
+      }).catch(() => {});
+
+      const read = (sel) => (sel.value === 'custom' ? null : sel.value.split(',').map(Number));
+      function markerRefresh() {
+        markers.forEach((m) => map.removeLayer(m));
+        markers = [];
+        if (start) {
+          markers.push(
+            L.marker(start, { draggable: true }).addTo(map).bindTooltip('起點')
+              .on('dragend', (e) => { start = [e.target.getLatLng().lat, e.target.getLatLng().lng]; startEl.value = 'custom'; })
+          );
+        }
+        if (end) {
+          markers.push(
+            L.marker(end, { draggable: true }).addTo(map).bindTooltip('終點')
+              .on('dragend', (e) => { end = [e.target.getLatLng().lat, e.target.getLatLng().lng]; endEl.value = 'custom'; })
+          );
+        }
+      }
+      startEl.addEventListener('change', () => { start = read(startEl); markerRefresh(); });
+      endEl.addEventListener('change', () => { end = read(endEl); markerRefresh(); });
+      start = read(startEl);
+      end = read(endEl);
+      markerRefresh();
+
+      let next = 'start';
+      map.on('click', (e) => {
+        const pos = [e.latlng.lat, e.latlng.lng];
+        if (next === 'start') {
+          start = pos; startEl.value = 'custom'; next = 'end';
+          status.textContent = '起點已選好，再點地圖選終點。';
+        } else {
+          end = pos; endEl.value = 'custom'; next = 'start';
+          status.textContent = '起點與終點已選好，請按「計算建議路線」。';
+        }
+        markerRefresh();
+      });
+
+      document.getElementById('route-gps').addEventListener('click', () => {
+        if (!navigator.geolocation) { status.textContent = '這個裝置無法取得位置。'; return; }
+        status.textContent = '正在取得位置…';
+        navigator.geolocation.getCurrentPosition(
+          (p) => {
+            start = [p.coords.latitude, p.coords.longitude];
+            startEl.value = 'custom';
+            markerRefresh();
+            map.setView(start, 16);
+            status.textContent = '已取得位置，請確認起點標記。';
+          },
+          () => { status.textContent = '無法取得位置，請允許定位或直接在地圖選擇。'; },
+          { enableHighAccuracy: true, timeout: 12000 }
+        );
+      });
+
+      const clearRoutes = () => { routeLayers.forEach((l) => map.removeLayer(l)); routeLayers = []; };
+
+      document.getElementById('route-go').addEventListener('click', async () => {
+        if (!start || !end) { status.textContent = '請先選好起點和終點。'; return; }
+        status.textContent = '正在計算步行路線…';
+        summary.replaceChildren();
+        clearRoutes();
+
+        const sun = getSunIntensity(timeEl.value);
+        const avoidSteps = avoidStepsEl.checked;
+
+        try {
+          const geojson = await loadRoadsGeoJson();
+          const graph = buildWalkGraph(geojson);
+          const nStart = findNearestNode(graph, start[0], start[1]);
+          const nEnd = findNearestNode(graph, end[0], end[1]);
+
+          // 若起終點都在北大特區／臺北大學校區路網範圍內（350m 內），使用本地加權路網計算
+          if (nStart.node && nEnd.node && nStart.dist <= 350 && nEnd.dist <= 350) {
+            const fastest = runDijkstra(graph, nStart.node.id, nEnd.node.id, (e) => {
+              let w = e.dist;
+              if (avoidSteps && e.fclass === 'steps') w *= 5;
+              return w;
+            });
+
+            if (fastest) {
+              // 依每條邊附近的民眾回報與樹蔭紀錄計算加權成本
+              const reportModifier = (e) => {
+                let mod = 1.0;
+                for (const r of approvedReports) {
+                  if (!Number.isFinite(r.lat) || !Number.isFinite(r.lon)) continue;
+                  if (haversineMeters(e.midLat, e.midLon, r.lat, r.lon) <= 55) {
+                    if (r.category === '有樹蔭' || r.shadeObservation === '較連續的遮蔭') mod *= 0.82;
+                    if (r.category === '遮蔭不足' || r.category === '樹木修剪或移除' || r.shadeObservation === '幾乎無遮蔭') mod *= 1.32;
+                  }
+                }
+                return mod;
+              };
+
+              const weighted = mode === 'fastest' ? fastest : runDijkstra(graph, nStart.node.id, nEnd.node.id, (e) => {
+                let factor = 1.0;
+                const shadeStrength = mode === 'shade' ? 1.0 : 0.45; // 通勤模式保守繞路、散步模式積極找樹蔭
+                const effectiveSun = sun.factor * shadeStrength;
+
+                // 校內環湖/林蔭步道與行道樹密集路段減權重（優先選擇）
+                const shadeBonus = (e.isCampus ? 0.32 : 0) + e.treeScore * 0.25;
+                factor *= Math.max(0.55, 1.0 - shadeBonus * effectiveSun);
+
+                // 無遮蔭大馬路微幅加權
+                if (!PEDESTRIAN_CLASSES.has(e.fclass) && e.treeScore < 0.2) {
+                  factor *= 1 + 0.18 * effectiveSun;
+                }
+                // 民眾回報即時調整
+                const repMod = reportModifier(e);
+                factor *= 1 + (repMod - 1) * Math.max(0.5, effectiveSun);
+
+                if (avoidSteps && e.fclass === 'steps') factor *= 6.0;
+                return e.dist * factor;
+              });
+
+              // 若通勤模式下繞路超過 22%，自動保守退回較不繞路的解
+              let chosen = weighted || fastest;
+              let detourCapped = false;
+              if (mode === 'commute' && chosen.totalDist > fastest.totalDist * 1.22) {
+                chosen = fastest;
+                detourCapped = true;
+              }
+
+              const fastLine = L.polyline(fastest.coords, { color: '#7a8a94', weight: 4, opacity: 0.75, dashArray: '6,8' }).addTo(map);
+              const mainLine = L.polyline(chosen.coords, { color: '#1d7251', weight: 6, opacity: 0.9 }).addTo(map);
+              routeLayers.push(fastLine, mainLine);
+              map.fitBounds(L.featureGroup(routeLayers).getBounds(), { padding: [28, 28] });
+
+              const evalChosen = evaluateRouteReports(chosen.edges, approvedReports);
+              const evalFast = evaluateRouteReports(fastest.edges, approvedReports);
+              const mins = (m) => Math.max(1, Math.round(m / 75)); // 步行約 4.5 km/h (75m/min)
+              const km = (m) => (m / 1000).toFixed(2);
+              const diffMin = mins(chosen.totalDist) - mins(fastest.totalDist);
+              const modeLabel = { commute: '通勤少曝曬建議', shade: '散步遮蔭優先建議', fastest: '最短距離路線' }[mode];
+
+              const hints = [];
+              if (evalChosen.shadeGood) hints.push(`經過 ${evalChosen.shadeGood} 處已核准樹蔭回報`);
+              if (evalChosen.shadePoor) hints.push(`附近有 ${evalChosen.shadePoor} 處遮蔭不足回報`);
+              if (avoidSteps && evalChosen.stepDist === 0) hints.push('已避開階梯');
+              if (detourCapped) hints.push('為避免趕車繞路過遠，維持最短路線');
+
+              const primaryCard = document.createElement('div');
+              primaryCard.className = 'route-card primary-route';
+              primaryCard.innerHTML = `
+                <div class="route-card-head">
+                  <strong>${modeLabel}</strong>
+                  <span class="route-badge">遮蔭指數 ${evalChosen.score}</span>
+                </div>
+                <div>約 <strong>${km(chosen.totalDist)} 公里</strong> ・ 步行約 <strong>${mins(chosen.totalDist)} 分鐘</strong>${diffMin > 0 ? `（比最短多約 ${diffMin} 分鐘）` : ''}</div>
+                <div class="route-card-meta">${sun.label}${hints.length ? ' · ' + hints.join(' · ') : ''}</div>`;
+              summary.append(primaryCard);
+
+              if (mode !== 'fastest' && Math.abs(chosen.totalDist - fastest.totalDist) > 15) {
+                const refCard = document.createElement('div');
+                refCard.className = 'route-card';
+                refCard.innerHTML = `
+                  <div class="route-card-head">
+                    <strong>最短距離對照（虛線）</strong>
+                    <span class="route-badge ref">遮蔭指數 ${evalFast.score}</span>
+                  </div>
+                  <div>約 ${km(fastest.totalDist)} 公里 ・ 步行約 ${mins(fastest.totalDist)} 分鐘</div>`;
+                summary.append(refCard);
+              }
+              status.textContent = '已完成北大特區／臺北大學路網試算。綠色實線為建議路線。';
+              return;
+            }
+          }
+
+          // 若超出北大特區路網範圍，平滑切換至 OSRM 外部步行路由
+          const url = `https://routing.openstreetmap.de/routed-foot/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson&steps=false`;
+          const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+          if (!response.ok) throw new Error('路線服務暫時無法使用');
+          const data = await response.json();
+          const route = data.routes?.[0];
+          if (!route?.geometry?.coordinates?.length) throw new Error('找不到可步行的路線');
+          const layer = L.geoJSON(route.geometry, { style: { color: '#7253c8', weight: 6, opacity: 0.85 } }).addTo(map);
+          routeLayers.push(layer);
+          map.fitBounds(layer.getBounds(), { padding: [25, 25] });
+          const km = (route.distance / 1000).toFixed(2);
+          const mins = Math.max(1, Math.round(route.duration / 60));
+          const card = document.createElement('div');
+          card.className = 'route-card primary-route';
+          card.innerHTML = `<div class="route-card-head"><strong>一般步行路線（超出示範區）</strong></div><div>約 <strong>${km} 公里</strong> ・ 步行約 <strong>${mins} 分鐘</strong></div><div class="route-card-meta">此路段位於北大特區示範路網外，由公開路網服務估算，不含遮蔭權重。</div>`;
+          summary.append(card);
+          status.textContent = '路線已顯示（示範區外一般步行估計）。';
+        } catch (err) {
+          status.textContent = '目前無法取得路線：' + err.message + '。可稍後再試。';
+        }
+      });
+
+      setTimeout(() => map.invalidateSize(), 150);
+    }
+
+    /* =====================================================================
+       9. 會員中心（含新增：會員貢獻統計、等級徽章、僅管理員顯示 AI 摘要）
+       ===================================================================== */
+    function getMemberTier(total, approved) {
+      if (approved >= 10) return { label: '🌳 城市降溫守護者', hint: '你的持續觀察已經成為街區改善的重要參考！' };
+      if (approved >= 3) return { label: '🌿 街區綠蔭記錄者', hint: `再通過 ${10 - approved} 筆回報即可成為「城市降溫守護者」。` };
+      if (total >= 1) return { label: '🌱 初發芽觀察員', hint: approved >= 1 ? `已上架 ${approved} 筆！累積 3 筆通過可進階為「街區綠蔭記錄者」。` : '感謝送出第一筆觀察，審核通過後會登上公開地圖！' };
+      return { label: '✨ 新加入夥伴', hint: '試著回報一處你常經過的街道或公車站旁樹蔭狀況吧！' };
+    }
+
+    function mountAdminInsights(content, fb) {
+      const box = document.createElement('section');
+      box.className = 'admin-insights';
+      box.innerHTML = `
+        <div>
+          <h3>回報整理與 AI 摘要（管理員專用）</h3>
+          <p class="muted">根據已核准回報整理重點，供管理員安排後續查核。</p>
+        </div>
+        <div class="admin-insight-filters" role="group" aria-label="AI 分析的氣溫參考地點">
+          <label class="insight-filter-label" for="insight-county">附加氣溫參考（選填）</label>
+          <select id="insight-county" aria-label="選擇氣溫參考縣市"><option value="">不附氣溫</option></select>
+          <select id="insight-town" aria-label="選擇氣溫參考行政區" disabled><option value="">選擇行政區</option></select>
+          <button class="btn primary" type="button" id="insight-run">產生摘要</button>
+        </div>
+        <div id="insight-result" class="admin-insight-result" role="status" aria-live="polite"></div>
+        <p class="insight-footnote">AI 僅輔助整理已核准資料；回報數量不能代表城市整體遮蔭比例。氣溫是單一測站、單一時間的觀測值。</p>`;
+      content.append(box);
+
+      const county = box.querySelector('#insight-county');
+      const town = box.querySelector('#insight-town');
+      const run = box.querySelector('#insight-run');
+      const result = box.querySelector('#insight-result');
+
+      Object.keys(TAIWAN_DISTRICTS).forEach((city) => county.add(new Option(city, city)));
+      county.addEventListener('change', () => {
+        town.replaceChildren(new Option('選擇行政區', ''));
+        (TAIWAN_DISTRICTS[county.value] || []).forEach((name) => town.add(new Option(name, name)));
+        town.disabled = !county.value;
+      });
+      const line = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; return p; };
+
+      run.addEventListener('click', async () => {
+        if (county.value && !town.value) {
+          result.replaceChildren(line('insight-error', '請先選擇行政區，或改選「不附氣溫」。'));
+          return;
+        }
+        run.disabled = true;
+        run.textContent = '整理中…';
+        result.setAttribute('aria-busy', 'true');
+        result.replaceChildren(line('muted', '正在整理已核准回報並產生摘要…'));
+        try {
+          const data = await fb.analyzeApprovedReports(county.value || '', town.value || '');
+          result.replaceChildren();
+          const topline = document.createElement('div');
+          topline.className = 'insight-result-head';
+          const count = document.createElement('strong');
+          count.className = 'insight-count';
+          count.textContent = `${Number(data.total) || 0} 筆`;
+          const countLabel = document.createElement('span');
+          countLabel.textContent = '本次納入的已核准回報';
+          topline.append(count, countLabel);
+          if (data.limited) {
+            const capped = document.createElement('span');
+            capped.className = 'insight-limit';
+            capped.textContent = '已達資料筆數上限';
+            topline.append(capped);
+          }
+          result.append(topline);
+          if (data.weather) {
+            const w = data.weather;
+            result.append(line('insight-weather', `氣溫參考｜${w.stationName || '氣象測站'} · ${w.temperature}°C${w.observedAt ? ' · ' + w.observedAt : ''}（中央氣象署）`));
+          }
+          const body = document.createElement('div');
+          body.className = 'insight-body';
+          const paragraphs = String(data.analysis || '目前沒有足夠的資料產生分析。')
+            .trim()
+            .split(/\n\s*\n|\n(?=(?:[一二三四五六七八九十]+[、.]|[1-9][、.]))/)
+            .map((t) => t.trim())
+            .filter(Boolean);
+          paragraphs.forEach((text) => body.append(line('insight-paragraph', text)));
+          result.append(body);
+        } catch (err) {
+          result.replaceChildren(line(
+            'insight-error',
+            '目前無法完成整理：' + (err.code === 'functions/permission-denied' ? '沒有管理員權限。' : err.code === 'functions/not-found' ? '分析後端尚未部署。' : 'AI 服務暫時無法使用，請稍後再試。')
+          ));
+        } finally {
+          run.disabled = false;
+          run.textContent = '重新整理摘要';
+          result.removeAttribute('aria-busy');
+        }
+      });
+    }
+
+    function initAccount() {
+      const $ = (id) => document.getElementById(id);
+      const login = $('member-login');
+      const logout = $('member-logout');
+      const verify = $('member-verify');
+      const content = $('member-content');
+      const status = $('member-status');
+      const panel = $('member-email-panel');
+      const form = $('member-email-form');
+      const submit = $('member-email-submit');
+      const register = $('member-mode-register');
+      const loginMode = $('member-mode-login');
+      const reset = $('member-mode-reset');
+      const nameField = $('member-name-field');
+      const passwordField = $('member-password-field');
+
+      let mode = 'login', epoch = 0, busy = false;
+      const say = (t) => { if (status) status.textContent = t; };
+      const setBusy = (val, label = '') => {
+        busy = val;
+        submit.disabled = val;
+        loginMode.disabled = val;
+        register.disabled = val;
+        reset.disabled = val;
+        if (label) submit.textContent = label;
+      };
+      const setMode = (m) => {
+        if (busy) return;
+        mode = m;
+        nameField.hidden = m !== 'register';
+        passwordField.hidden = m === 'reset';
+        $('member-password').required = m !== 'reset';
+        $('member-password').autocomplete = m === 'register' ? 'new-password' : 'current-password';
+        submit.textContent = m === 'register' ? '建立帳號' : m === 'reset' ? '寄送重設密碼郵件' : '登入';
+        loginMode.setAttribute('aria-pressed', String(m === 'login'));
+        register.setAttribute('aria-pressed', String(m === 'register'));
+        reset.setAttribute('aria-pressed', String(m === 'reset'));
+        say(m === 'reset' ? '輸入信箱後寄送重設密碼郵件。' : '');
+      };
+      const errorMessage = (e, op) => {
+        const map = {
+          'auth/email-already-in-use': '這個電子郵件已註冊。請切換至登入，或使用「忘記密碼」。',
+          'auth/invalid-email': '電子郵件格式不正確。',
+          'auth/weak-password': '密碼強度不足，請設定更安全的密碼。',
+          'auth/password-does-not-meet-requirements': '密碼未符合安全要求，請調整後再試。',
+          'auth/invalid-credential': '電子郵件或密碼不正確；若曾使用 Google 登入，請改用 Google 登入。',
+          'auth/user-disabled': '這個帳號已被停用，請聯絡管理者。',
+          'auth/too-many-requests': '嘗試次數過多，請稍後再試。',
+          'auth/network-request-failed': '網路連線失敗，請檢查網路後重試。',
+          'auth/operation-not-allowed': '此登入方式尚未啟用，請聯絡網站管理者。',
+          'auth/unauthorized-domain': '網站網域未列入 Firebase 授權網域。',
+          'auth/popup-blocked': '瀏覽器阻擋登入視窗，請允許彈出視窗。'
+        };
+        return map[e?.code] || `${op}失敗：${e?.code || e?.message || '未知錯誤'}`;
+      };
+
+      login.hidden = false;
+      login.disabled = true;
+      content.innerHTML = '<p class="muted" style="text-align:center;">正在確認登入狀態…</p>';
+      setMode('login');
+      loginMode.addEventListener('click', () => setMode('login'));
+      register.addEventListener('click', () => setMode('register'));
+      reset.addEventListener('click', () => setMode('reset'));
+
+      loadFirebase().then((fb) => {
+        if (!document.getElementById('member-login')) return;
+        login.disabled = false;
+
+        fb.watchAuth(async (user) => {
+          if (!document.getElementById('member-login')) return;
+          const run = ++epoch;
+          login.hidden = !!user;
+          logout.hidden = !user;
+          verify.hidden = !user || user.emailVerified || !user.providerData.some((p) => p.providerId === 'password');
+          panel.hidden = !!user;
+
+          if (!user) {
+            content.innerHTML = '<p class="muted" style="text-align:center;">登入後即可查看會員貢獻統計與自己的綠蔭回報。</p>';
+            return;
+          }
+
+          content.replaceChildren();
+
+          // 1. 個人資訊與徽章位
+          const head = document.createElement('div');
+          head.className = 'member-profile-head';
+          const info = document.createElement('div');
+          const h = document.createElement('h3'); h.textContent = user.displayName || 'CoolCity 會員';
+          const em = document.createElement('p'); em.textContent = user.email || '';
+          info.append(h, em);
+          const badge = document.createElement('span');
+          badge.className = 'member-tier-badge';
+          badge.textContent = '統計讀取中…';
+          head.append(info, badge);
+          content.append(head);
+
+          // 2. 會員貢獻統計區
+          const statsWrap = document.createElement('div');
+          statsWrap.innerHTML = '<p class="muted">正在計算你的貢獻統計…</p>';
+          content.append(statsWrap);
+
+          // 3. 我的回報清單區
+          const myHeading = document.createElement('h3');
+          myHeading.className = 'member-section-title';
+          myHeading.textContent = '我的回報紀錄';
+          const myList = document.createElement('div');
+          myList.innerHTML = '<p class="muted">正在讀取回報…</p>';
+          content.append(myHeading, myList);
+
+          // 4. 讀取我的回報並更新貢獻統計
+          try {
+            const items = await fb.listMyReports();
+            if (run !== epoch || !document.getElementById('member-login')) return;
+
+            const total = items.length;
+            const approved = items.filter((i) => i.status === 'approved').length;
+            const pending = items.filter((i) => i.status === 'pending').length;
+            const rejected = items.filter((i) => i.status === 'rejected').length;
+            const tier = getMemberTier(total, approved);
+            badge.textContent = tier.label;
+
+            statsWrap.replaceChildren();
+            const grid = document.createElement('div');
+            grid.className = 'member-stats-grid';
+            grid.innerHTML = `
+              <div class="member-stat-card"><strong>${total}</strong><span>累積回報</span></div>
+              <div class="member-stat-card approved"><strong>${approved}</strong><span>已通過上架</span></div>
+              <div class="member-stat-card pending"><strong>${pending}</strong><span>審核中</span></div>
+              <div class="member-stat-card rejected"><strong>${rejected}</strong><span>未通過</span></div>`;
+
+            const contribNote = document.createElement('div');
+            contribNote.className = 'member-contrib-note';
+            const noteSpan = document.createElement('span');
+            noteSpan.textContent = tier.hint;
+            const cta = document.createElement('a');
+            cta.className = 'btn primary';
+            cta.href = '#report';
+            cta.textContent = '＋ 新增現場回報';
+            contribNote.append(noteSpan, cta);
+            statsWrap.append(grid, contribNote);
+
+            myList.replaceChildren();
+            if (!items.length) {
+              myList.innerHTML = '<p class="muted">目前還沒有回報紀錄。</p>';
+            } else {
+              for (const item of items) {
+                const row = document.createElement('div');
+                row.className = 'member-report-item';
+                const p = document.createElement('p');
+                const metaText = [item.category || '現場回報', item.shadeObservation, item.place, item.observationDate].filter(Boolean).join(' · ');
+                p.textContent = metaText;
+                const pill = document.createElement('span');
+                const st = item.status || 'pending';
+                pill.className = `status-pill ${['approved', 'pending', 'rejected'].includes(st) ? st : ''}`;
+                pill.textContent = st === 'pending' ? '審核中' : st === 'approved' ? '已通過上架' : st === 'rejected' ? '未通過' : st;
+                row.append(p, pill);
+                myList.append(row);
+              }
+            }
+          } catch (e) {
+            badge.textContent = 'CoolCity 會員';
+            statsWrap.innerHTML = '<p class="muted">目前無法計算貢獻統計，請稍後重試。</p>';
+            myList.innerHTML = '<p class="muted">目前無法讀取回報紀錄，請確認 Firestore 規則已發布，或稍後重試。</p>';
+            console.error('我的回報讀取失敗:', e);
+          }
+
+          // 5. 管理員專區（僅 admin === true 顯示待審核清單與 AI 摘要）
+          if (user.getIdTokenResult) {
+            try {
+              const token = await user.getIdTokenResult();
+              if (run !== epoch || !document.getElementById('member-login')) return;
+              if (token.claims.admin === true) {
+                const adminHeading = document.createElement('h3');
+                adminHeading.className = 'member-section-title';
+                adminHeading.textContent = '待審核回報（管理員）';
+                const adminList = document.createElement('div');
+                adminList.innerHTML = '<p class="muted">正在讀取…</p>';
+                content.append(adminHeading, adminList);
+
+                try {
+                  const pending = await fb.listPendingReports();
+                  if (run !== epoch) return;
+                  adminList.replaceChildren();
+                  if (!pending.length) {
+                    adminList.innerHTML = '<p class="muted">目前沒有待審核回報。</p>';
+                  }
+                  for (const item of pending) {
+                    const box = document.createElement('div');
+                    box.className = 'member-report-item';
+                    const p = document.createElement('p');
+                    p.textContent = [item.category, item.shadeObservation, item.observationDate, item.place, item.description].filter(Boolean).join(' · ');
+                    box.append(p);
+                    if (item.photoPath) {
+                      const a = document.createElement('a');
+                      a.textContent = '查看照片';
+                      a.target = '_blank';
+                      a.rel = 'noopener noreferrer';
+                      try {
+                        a.href = await fb.reportPhotoUrl(item.photoPath);
+                        box.append(a);
+                      } catch {
+                        const note = document.createElement('span');
+                        note.className = 'muted';
+                        note.textContent = '照片無法讀取';
+                        box.append(note);
+                      }
+                    }
+                    const btnWrap = document.createElement('div');
+                    btnWrap.style.display = 'flex';
+                    btnWrap.style.gap = '6px';
+                    for (const [st, label] of [['approved', '通過'], ['rejected', '不通過']]) {
+                      const b = document.createElement('button');
+                      b.className = st === 'approved' ? 'btn primary' : 'btn';
+                      b.type = 'button';
+                      b.textContent = label;
+                      b.addEventListener('click', async () => {
+                        b.disabled = true;
+                        try {
+                          await fb.reviewReport(item.id, st);
+                          box.remove();
+                        } catch (e) {
+                          b.disabled = false;
+                          alert('審核失敗：' + (e.code || e.message));
+                        }
+                      });
+                      btnWrap.append(b);
+                    }
+                    box.append(btnWrap);
+                    adminList.append(box);
+                  }
+                } catch (e) {
+                  adminList.innerHTML = '<p class="muted">目前無法讀取待審核資料。</p>';
+                  console.error(e);
+                }
+
+                mountAdminInsights(content, fb);
+              }
+            } catch (e) {
+              console.warn('Admin check failed:', e);
+            }
+          }
+        });
+
+        login.addEventListener('click', async () => {
+          try { say('正在開啟 Google 登入…'); await fb.loginGoogle(); say(''); }
+          catch (e) { say('Google 登入失敗：' + (e.code || e.message)); }
+        });
+        logout.addEventListener('click', async () => {
+          try { await fb.logout(); say('已登出。'); }
+          catch (e) { say('登出失敗：' + e.message); }
+        });
+        verify.addEventListener('click', async () => {
+          try { await fb.resendVerification(); say('驗證信已寄出。'); }
+          catch (e) { say('寄送失敗：' + e.message); }
+        });
+
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (busy || !form.reportValidity()) return;
+          const email = $('member-email').value.trim();
+          const password = $('member-password').value;
+          const action = mode;
+          setBusy(true, action === 'register' ? '正在建立帳號…' : action === 'reset' ? '正在寄送郵件…' : '正在登入…');
+          say('處理中，請稍候…');
+          try {
+            if (action === 'reset') {
+              await fb.resetPassword(email);
+              say('如果此電子郵件有可使用密碼重設的帳號，將收到重設郵件。請檢查收件匣及垃圾郵件。');
+            } else if (action === 'register') {
+              const res = await fb.registerEmail(email, password, $('member-name').value);
+              say(res.verificationSent
+                ? '帳號建立成功！驗證信已寄出，請檢查收件匣及垃圾郵件。'
+                : `帳號建立成功，但驗證信寄送失敗（${res.verificationError?.code || '未知原因'}）。請使用「重寄驗證信」再試。`);
+              $('member-password').value = '';
+            } else {
+              await fb.loginEmail(email, password);
+              say('登入成功。');
+              $('member-password').value = '';
+            }
+          } catch (err) {
+            say(errorMessage(err, action === 'register' ? '建立帳號' : action === 'reset' ? '重設密碼' : '登入'));
+          } finally {
+            setBusy(false);
+            submit.textContent = action === 'register' ? '建立帳號' : action === 'reset' ? '寄送重設密碼郵件' : '登入';
+          }
+        });
+      }).catch((e) => {
+        login.disabled = true;
+        content.innerHTML = '<p class="muted" style="text-align:center;">會員服務暫時無法載入。</p>';
+        say('Firebase 載入失敗，請稍後重新整理。');
+        console.error(e);
+      });
+    }
+
+    /* =====================================================================
+       10. 小樹苗 AI 懸浮小幫手（已修正頭像比例與未登入提示）
+       ===================================================================== */
+    function initSeedling() {
+      const wrap = document.createElement('section');
+      wrap.className = 'seedling';
+      wrap.innerHTML = `
+        <button class="seedling-toggle" type="button" aria-label="開啟小樹苗 AI 小幫手" aria-expanded="false" aria-controls="seedling-panel">
+          <img src="./assets/images/tanji-avatar.jpg" alt="" aria-hidden="true">
+        </button>
+        <section class="seedling-panel" id="seedling-panel" role="dialog" aria-label="小樹苗 AI 對話" hidden>
+          <div class="seedling-head">
+            <strong>
+              <img class="seedling-head-avatar" src="./assets/images/tanji-avatar.jpg" alt="">
+              <span>小樹苗 <small>CoolCity AI 小幫手</small></span>
+            </strong>
+            <button type="button" aria-label="關閉小樹苗">×</button>
+          </div>
+          <div class="seedling-messages" id="seedling-messages" role="log" aria-live="polite">
+            <p class="seedling-bubble bot">嗨！我是小樹苗。登入會員後，想了解怎麼使用 CoolCity、都市高溫或街道綠蔭問題，都可以問我！</p>
+          </div>
+          <form class="seedling-compose" id="seedling-form">
+            <label class="sr-only" for="seedling-input">輸入訊息</label>
+            <input id="seedling-input" maxlength="1500" placeholder="輸入訊息…" autocomplete="off" required>
+            <button type="submit">送出</button>
+          </form>
+          <p class="seedling-state" id="seedling-state" role="status"></p>
+        </section>`;
+      document.body.append(wrap);
+
+      const toggle = wrap.querySelector('.seedling-toggle');
+      const panel = wrap.querySelector('.seedling-panel');
+      const closeBtn = wrap.querySelector('.seedling-head button');
+      const state = wrap.querySelector('#seedling-state');
+      const messages = wrap.querySelector('#seedling-messages');
+      const form = wrap.querySelector('#seedling-form');
+      const input = wrap.querySelector('#seedling-input');
+      const send = form.querySelector('button');
+
+      let cloud = null, busy = false, history = [];
+      const bubble = (text, role) => {
+        const p = document.createElement('p');
+        p.className = 'seedling-bubble ' + role;
+        p.textContent = text;
+        messages.append(p);
+        messages.scrollTop = messages.scrollHeight;
+        return p;
+      };
+      const hide = () => {
+        panel.hidden = true;
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+      };
+
+      toggle.addEventListener('click', () => {
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) input.focus();
+      });
+      closeBtn.addEventListener('click', hide);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !panel.hidden) hide();
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (busy) return;
+        const question = input.value.trim();
+        if (!question) return;
+        if (question.length > 1500) { state.textContent = '訊息過長。'; return; }
+
+        busy = true;
+        send.disabled = true;
+        input.disabled = true;
+        input.value = '';
+        state.textContent = '正在取得回覆…';
+        bubble(question, 'user');
+
+        try {
+          cloud ??= await loadFirebase();
+          const result = await cloud.chatWithSeedling(question, history);
+          const answer = result?.answer;
+          if (typeof answer !== 'string' || !answer.trim()) throw new Error('AI 未回傳文字');
+          bubble(answer, 'bot');
+          history = [...history, { role: 'user', text: question }, { role: 'model', text: answer }].slice(-10);
+          state.textContent = '';
+        } catch (err) {
+          console.error('小樹苗回覆失敗:', err);
+          input.value = question;
+          state.textContent =
+            err.code === 'functions/unauthenticated' ? '請先到「會員中心」登入後，再使用小樹苗。' :
+            err.code === 'functions/resource-exhausted' ? '今日使用額度已達上限，請明天再試。' :
+            err.code === 'functions/unavailable' ? '小樹苗暫時無法回覆，請稍後重試。' :
+            err.code === 'functions/deadline-exceeded' ? '等待時間過長，請再試一次。' :
+            '回覆失敗，請確認已登入後再試一次。';
+        } finally {
+          busy = false;
+          send.disabled = false;
+          input.disabled = false;
+          input.focus();
+        }
+      });
+    }
+
+    initSeedling();
+    render();
+  </script>
+</body>
+</html>
